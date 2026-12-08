@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><title>FERREMAX — Diagnóstico y preparación para Laravel</title>
+<style>body{font:16px/1.55 system-ui,sans-serif;max-width:850px;margin:3rem auto;padding:0 1rem;color:#19302b}h1,h2{line-height:1.2}h2{margin-top:1.8em}table{border-collapse:collapse;width:100%}th,td{padding:.6em;border:1px solid #a5b8b0;text-align:left;vertical-align:top}code{overflow-wrap:anywhere}@media print{body{margin:0}tr{break-inside:avoid}}</style>
+<h1>FERREMAX · Diagnóstico y preparación para Laravel</h1><p><strong>Documento de planificación.</strong> Consulta el README del proyecto para iniciar la implementación Laravel y ver su alcance verificado.</p>
+<p>Plan técnico basado en el código actual de FERREMAX y en la Lista de Chequeo 4T del SENA. El estado actual corresponde a la implementación en Python y MariaDB. Las evidencias de Laravel quedan pendientes de implementar y validar.</p>
+<h2>Conexión local</h2>
+<p>MariaDB ya estaba escuchando en el puerto 3306. La aplicación no atendía en el puerto 8000. Después de ejecutar <code>python server/app.py</code>, la portada y las rutas <code>/api/categories</code>, <code>/api/products</code> y <code>/api/settings</code> devolvieron HTTP 200. La revisión confirma el estado observado y la recuperación local. La causa por la que el proceso estaba apagado queda sin determinar.</p>
+<p><a href="http://localhost:8000/html/home.html">Abrir FERREMAX</a>. Si se cierra el servidor, <code>iniciar.bat</code> lo arranca desde la carpeta del proyecto con MySQL de XAMPP activo. Si se usa Vite, su proxy también depende del puerto 8000. El servidor Python escucha en la interfaz local.</p>
+<h2>Arquitectura y alcance técnico</h2>
+<p>El frontend usa HTML, CSS y JavaScript con una API relativa en <code>js/config.js</code>. <code>server/app.py</code> implementa la API y sirve los archivos públicos. <code>server/mysql_db.py</code> inicia <code>server/mysql_bridge.php</code> para acceder a MariaDB vía PDO y adapta ciertas consultas de SQLite a MariaDB. La inicialización MySQL usa <code>database/ferremax.sql</code> y <code>database/ferremax_web.sql</code>. <code>database/schema.sql</code> corresponde a SQLite para pruebas.</p>
+<table><thead><tr><th>Flujo</th><th>Trabajo para Laravel</th></tr></thead><tbody>
+<tr><td>Catálogo y categorías</td><td>Replicar filtros, orden, serialización JSON, códigos HTTP y baja lógica. Mapear Producto, Categoria e Inventario a los nombres y claves que usa el esquema.</td></tr>
+<tr><td>Cuentas y sesiones</td><td>Replicar registro, login, logout, consulta de usuario, límites de intentos y rol de administrador. Verificar PBKDF2-SHA256 y SHA-256 heredado y actualizar el hash tras un acceso válido. Si se mantienen sesiones activas durante el cambio, conservar el protocolo Bearer, el SHA-256 del token guardado y su caducidad.</td></tr>
+<tr><td>Pedidos y envío</td><td>Calcular precios y tarifas desde la base. Agrupar pedido, detalle, envío, inventario e historial en transacciones. Asegurar que cancelar reponga stock una sola vez y que compras simultáneas no excedan existencias.</td></tr>
+<tr><td>Administración y preferencias</td><td>Migrar estadísticas, gestión de clientes, pedidos, tienda, tarifas, categorías y bitácora. Mantener carrito guardado y favoritos aislados por cuenta.</td></tr>
+<tr><td>Punto de venta</td><td>Conservar la validación de importe, venta y pago manual. Garantizar que reintentar un ticket con el mismo requestId no vuelva a cobrar ni descuente stock otra vez.</td></tr>
+</tbody></table>
+<h2>Lista de chequeo del SENA · Producto</h2>
+<table><thead><tr><th>Ítem</th><th>Estado en FERREMAX</th><th>Trabajo y evidencia en Laravel</th></tr></thead><tbody>
+<tr><td>1. Autenticación y sesiones</td><td><code>server/app.py</code> valida credenciales, limita intentos y usa tokens con vencimiento y roles.</td><td>Migrar el inicio de sesión y el cierre, la compatibilidad de contraseñas y los permisos. Demostrar un acceso válido, credenciales inválidas, token vencido o revocado y un cliente rechazado al entrar a administración.</td></tr>
+<tr><td>2. CRUD completo</td><td>Productos tiene alta, consulta, actualización y baja lógica. Otros recursos tienen operaciones según su función.</td><td>Demostrar las cuatro operaciones de un producto desde el panel y comprobar sus efectos en MariaDB. Verificar que el producto inactivo desaparezca del catálogo y que la información de pedidos previos siga disponible.</td></tr>
+<tr><td>3. API REST</td><td><code>docs/API.md</code> y el enrutador documentan GET, POST, PUT y DELETE bajo <code>/api</code>.</td><td>Registrar rutas Laravel, mantener JSON y códigos de respuesta. Presentar las cuatro peticiones sobre productos con respuestas de éxito y casos de error. Verificar también autenticación y permisos.</td></tr>
+<tr><td>4. Integración funcional</td><td>El frontend consulta la API y MariaDB mediante Python y PHP CLI. Se comprobó lectura pública con la base local.</td><td>Demostrar registro o ingreso → catálogo → carrito → pedido → seguimiento en administración, verificando el pedido y el ajuste de inventario en MariaDB. Incluir el flujo de cobro POS en la validación de la migración.</td></tr>
+<tr><td>5. Reportes basados en la base de datos</td><td>El panel ya tiene estadísticas, pedidos recientes y alertas de stock. En la revisión no se identificó un reporte de ventas por período.</td><td>Entregar un reporte tabular desde Laravel con filtro por fechas, detalle y total en COP. Acordar qué estados cuentan como venta, e incluir los cobros POS según esa regla. Comparar filas y totales con una copia de MariaDB. Una tabla satisface el formato de la lista. CSV queda como opción.</td></tr>
+<tr><td>6. Componente móvil integrado a PHP</td><td>Hay vistas web adaptables y un backend Python con puente PHP. El flujo móvil contra Laravel queda pendiente.</td><td>Propuesta: consulta móvil de pedidos del cliente, con inicio de sesión, lista y detalle consumidos desde la API Laravel. El detalle del cliente requiere una ruta que compruebe la propiedad del pedido. Demostrar desde un teléfono con datos de MariaDB y verificar que otra cuenta no pueda ver el pedido. Confirmar con el instructor si una vista web móvil dedicada satisface el criterio o si exige una aplicación instalada.</td></tr>
+</tbody></table>
+<h2>Lista de chequeo del SENA · Equipo Scrum y presentación</h2>
+<ol>
+<li>Ensayar la demostración dentro de los 15 minutos indicados en la hoja.</li>
+<li>Asignar a cada integrante una parte del desarrollo y un turno de exposición.</li>
+<li>Mostrar cómo se coordinaron las tareas y cómo cada módulo aporta al flujo principal.</li>
+<li>Usar cuentas de prueba y explicar las decisiones sobre privacidad, permisos y acceso.</li>
+<li>Reservar tiempo para retroalimentación y responder con argumentos y evidencia del sistema.</li>
+<li>Preparar apoyo visual con un esquema de arquitectura, capturas legibles y una demostración en pantalla.</li>
+</ol>
+<h2>Secuencia propuesta</h2>
+<ol>
+<li>Inventariar el esquema MariaDB activo y ensayar el arranque sobre una copia restaurada. Conservar IDs, claves, índices, tipos monetarios, cotejamiento y nombres de tablas. Validar mayúsculas de tablas si el destino es Linux.</li>
+<li>Seleccionar la versión de Laravel tras validar PHP, extensiones, Composer y el alojamiento. Se encontró PHP CLI 8.2.12 en XAMPP. Composer no apareció en el PATH de la sesión. Configurar la conexión directa a MariaDB y apuntar el servidor web a <code>public/</code>.</li>
+<li>Portar primero el catálogo y luego autenticación, preferencias, pedidos, administración y POS. Usar validación y middleware para permisos, recursos JSON para el contrato y servicios transaccionales para inventario y cobros. Conservar <code>/api</code> en el mismo origen para el frontend actual. <a href="https://laravel.com/framework/docs/database">Transacciones en Laravel</a> · <a href="https://laravel.com/framework/docs/queries">Bloqueo de filas</a>.</li>
+<li>Implementar el reporte tabular y el componente móvil después de estabilizar autenticación y pedidos. Ensayar ambos backends sobre copias independientes. Comparar JSON, estados HTTP y datos resultantes, incluidos errores, permisos, stock concurrente y reintentos de POS. Usar <code>docs/API.md</code> y las rutas de <code>server/app.py</code> como referencia.</li>
+<li>Preparar el cambio de tráfico, el respaldo previo y la reversión. Registrar cómo reconciliar los pedidos y cobros escritos tras el cambio si se vuelve al servidor Python.</li>
+</ol>
+<h2>Verificación realizada</h2>
+<p>Pasaron seis pruebas Python y cuatro pruebas de frontend. Las consultas HTTP públicas se comprobaron contra la aplicación local conectada a MariaDB. Las operaciones autenticadas y de escritura quedan para el ensayo sobre una copia de la base.</p>
+</html>
+

@@ -1,0 +1,14 @@
+.report-page { max-width: 64rem; margin: auto; padding: 1.25rem; }
+.report-page h1 { margin-block: 0.75rem; }
+.report-filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+.report-filters label { display: grid; gap: 0.25rem; }
+.report-filters input { padding: 0.5rem; }
+.report-table { overflow-x: auto; }
+.report-table table { width: 100%; border-collapse: collapse; }
+.report-table :is(th, td) { text-align: left; border-bottom: 1px solid #d0d7d5; padding: 0.65rem; }
+.report-table td:last-child { text-align: right; white-space: nowrap; }
+.order-list { display: grid; gap: 0.65rem; }
+.order-list details { padding: 1rem; border: 1px solid #d0d7d5; border-radius: 0.5rem; }
+.order-list summary { cursor: pointer; }
+.order-list ul { margin: 0.75rem 0 0 1.25rem; }
+.report-page [role=status] { margin-block: 0.75rem; }

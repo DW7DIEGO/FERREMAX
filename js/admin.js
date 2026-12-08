@@ -66,7 +66,7 @@ function initLogout() {
 // Navegación
 // ---------------------------------------------------------------------------
 function initAdminNavigation() {
-    const navItems = document.querySelectorAll('.nav-item');
+    const navItems = document.querySelectorAll('.nav-item[data-page]');
     const adminPages = document.querySelectorAll('.admin-page');
     const loaders = { dashboard: loadDashboard, products: loadProductsTable, pos: loadPos, orders: loadOrders, customers: loadCustomers, categories: loadCategories, promotions: loadPromotions, settings: loadSettings };
 
@@ -166,10 +166,13 @@ function initProductsPage() {
         const product = adminState.products.find(p => p.id === id);
         if (!product) return;
         if (btn.dataset.action === 'edit') return openProductModal(product);
-        if (confirm(`¿Eliminar "${product.name}"? Dejará de mostrarse en la tienda.`)) {
+        if (confirm(`¿Eliminar "${product.name}"? Si tiene registros relacionados, se desactivará.`)) {
             try {
-                await api.deleteProduct(id);
+                const result = await api.deleteProduct(id);
+                adminState.products = adminState.products.filter(p => p.id !== id);
+                renderProductsTable();
                 await loadProductsTable();
+                alert(result.message);
             } catch (error) {
                 showAdminError(error);
             }

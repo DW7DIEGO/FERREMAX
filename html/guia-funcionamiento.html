@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Guía de funcionamiento de FerreMax</title>
+    <style>
+        body { margin: 0; background: #f5f6f8; color: #192434; font: 1rem/1.6 system-ui, sans-serif; }
+        main { max-width: 48rem; margin: auto; padding: 2rem 1.25rem; }
+        section { background: white; padding: 1rem 1.5rem; border: 1px solid #dce0e5; border-radius: .5rem; margin-block: 1rem; }
+        h1, h2 { line-height: 1.2; }
+        h2 { margin-top: .4rem; }
+        li + li { margin-top: .5rem; }
+        a { color: #164b85; }
+        code { overflow-wrap: anywhere; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Guía de funcionamiento de FerreMax</h1>
+    <p>Consulta esta guía directamente en el navegador. Los enlaces a la tienda y al panel funcionan cuando el servidor local está en marcha.</p>
+
+    <section>
+        <h2>Iniciar el sistema en Windows</h2>
+        <ol>
+            <li>Abre el panel de XAMPP e inicia <strong>MySQL</strong>. FerreMax usa la base de datos <code>ferremax</code>.</li>
+            <li>En la carpeta principal del proyecto, abre <code>iniciar-laravel.bat</code> y deja la consola abierta.</li>
+            <li>Abre la <a href="http://127.0.0.1:8080/html/home.html">tienda</a> o el <a href="http://127.0.0.1:8080/html/admin.html">panel de administración</a> en el mismo equipo.</li>
+        </ol>
+    </section>
+
+    <section>
+        <h2>Comprar y consultar pedidos</h2>
+        <ol>
+            <li>Inicia sesión con tu cuenta o usa <strong>Registrarse</strong> en la <a href="http://127.0.0.1:8080/html/login.html">pantalla de acceso</a>.</li>
+            <li>Abre el catálogo, elige un producto y agrégalo al carrito.</li>
+            <li>En el carrito, revisa las cantidades, selecciona el envío y completa la dirección, la ciudad y el teléfono. Pulsa <strong>Registrar pedido</strong>.</li>
+            <li>El pedido queda pendiente hasta que la tienda confirme el pago manualmente. Abre <strong>Consultar mis pedidos</strong> desde el carrito para revisar el estado y el detalle.</li>
+        </ol>
+    </section>
+
+    <section>
+        <h2>Administrar la tienda</h2>
+        <p>Inicia sesión con una cuenta administradora y usa el menú del panel.</p>
+        <ul>
+            <li><strong>Inventario.</strong> Crea productos y edita su código, categoría, precio y existencias. Puedes dar de baja un producto para retirarlo del catálogo y conservar el historial de pedidos.</li>
+            <li><strong>Pedidos.</strong> Abre el detalle de un pedido, revisa los datos de entrega y actualiza el estado cuando corresponda. Marca el pago cuando lo hayas confirmado.</li>
+            <li><strong>Punto de venta.</strong> Añade productos a la venta de mostrador, revisa las cantidades y el total, y pulsa <strong>Registrar cobro manual</strong> después de recibir el pago.</li>
+            <li><strong>Reporte de ventas.</strong> Selecciona las fechas desde y hasta para consultar el detalle y el total en COP. El reporte incluye pedidos pagados, enviados o entregados y los cobros de mostrador.</li>
+            <li><strong>Categorías, Promociones y Configuración.</strong> Gestiona los nombres de las categorías, los precios promocionales y las tarifas de envío.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Si una página no abre</h2>
+        <ul>
+            <li>Si el navegador indica que se rechazó la conexión, comprueba que la consola de <code>iniciar-laravel.bat</code> siga abierta y que Laravel esté escuchando en el puerto <code>8080</code>.</li>
+            <li>Si la página abre pero fallan el catálogo o el acceso, comprueba que MySQL esté iniciado y que la configuración de base de datos de <code>laravel/.env</code> corresponda a tu instalación.</li>
+            <li>Si el lanzador indica que faltan dependencias, ejecuta <code>composer install</code> dentro de la carpeta <code>laravel</code> y vuelve a abrir el lanzador.</li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

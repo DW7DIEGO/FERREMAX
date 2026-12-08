@@ -12,10 +12,11 @@ function loadHeader() {
     const header = document.getElementById('header');
     if (!header) return;
 
+    const storefront = document.body.classList.contains('storefront');
     header.innerHTML = `
         <div class="header-container container">
             <a href="home.html" class="logo">
-                <img class="brand-logo" src="../img/LOGO.jpeg" alt="FerreMax">
+                ${storefront ? shopWordmark() : '<img class="brand-logo" src="../img/LOGO.jpeg" alt="FerreMax">'}
 
             </a>
             
@@ -26,18 +27,17 @@ function loadHeader() {
             <nav>
                 <ul class="nav-menu" id="nav-menu">
                     <li><a href="home.html" class="nav-link">Inicio</a></li>
-                    <li><a href="products.html" class="nav-link">Productos</a></li>
+                    <li><a href="products.html" class="nav-link">Catálogo</a></li>
+                    ${storefront ? '<li><a class="nav-link sale-link" href="products.html?promo=true">Ofertas</a></li>' : ''}
                 </ul>
             </nav>
             
             <div class="header-actions">
-                <a href="#" class="header-icon" id="search-icon">
-                    <i class="fas fa-search"></i>
+                <a href="#" class="header-icon" id="search-icon" aria-label="Buscar en el catálogo">
+                    <i class="fas fa-search"></i>${storefront ? '<span>Buscar herramientas</span>' : ''}
                 </a>
-                <a href="login.html" class="header-icon" id="user-icon">
-                    <i class="fas fa-user"></i>
-                </a>
-                <a href="cart.html" class="header-icon" id="cart-icon">
+                <div class="account-menu" id="account-menu"></div>
+                <a href="cart.html" class="header-icon" id="cart-icon" aria-label="Abrir carrito">
                     <i class="fas fa-shopping-cart"></i>
                     <span class="badge">0</span>
                 </a>
@@ -62,7 +62,7 @@ function loadHeader() {
     const user = getCurrentUser();
     if (user && user.isAdmin) {
         const li = document.createElement('li');
-        li.innerHTML = '<a href="admin.html" class="nav-link">Administraci?n</a>';
+        li.innerHTML = '<a href="admin.html" class="nav-link">Administración</a>';
         document.getElementById('nav-menu').appendChild(li);
     }
 
@@ -98,11 +98,87 @@ function loadHeader() {
     }
 }
 
+function shopWordmark() {
+    return '<span class="shop-symbol" aria-hidden="true"></span><span class="shop-name">FERRE<span>MAX</span></span>';
+}
+
+let accountMenuController;
+
+function renderAccountMenu(user) {
+    const account = document.getElementById('account-menu');
+    if (!account) return;
+    accountMenuController?.abort();
+    accountMenuController = new AbortController();
+    const options = { signal: accountMenuController.signal };
+    const name = String(user?.name || 'Mi cuenta').trim() || 'Mi cuenta';
+    const firstName = name.split(/\s+/)[0];
+    const initials = name.split(/\s+/).slice(0, 2).map(part => Array.from(part)[0]).join('').toUpperCase();
+    const avatar = user ? escapeHtml(initials) : '<i class="fas fa-user" aria-hidden="true"></i>';
+
+    account.innerHTML = `
+        <button type="button" class="account-trigger" id="user-icon" aria-expanded="false" aria-controls="account-panel" aria-label="${user ? 'Abrir opciones de mi cuenta' : 'Abrir opciones para iniciar sesión'}">
+            <span class="account-avatar" aria-hidden="true">${avatar}</span>
+            <span class="account-label"><small>${user ? 'Hola, ' + escapeHtml(firstName) : 'Hola, ingresa'}</small><strong>Mi cuenta</strong></span>
+            <span class="account-chevron" aria-hidden="true"></span>
+        </button>
+        <section class="account-panel" id="account-panel" aria-labelledby="account-title" hidden>
+            <div class="account-heading">
+                <span class="account-avatar account-avatar-large" aria-hidden="true">${avatar}</span>
+                <div><h2 id="account-title">${user ? escapeHtml(name) : 'Bienvenido a FerreMax'}</h2>
+                <p>${user ? escapeHtml(user.email || '') : 'Todo para tus próximos proyectos.'}</p>
+                ${user ? `<span class="account-role">${user.isAdmin ? 'Administrador' : 'Cliente FerreMax'}</span>` : ''}</div>
+            </div>
+            ${user ? `
+                <nav class="account-links" aria-label="Opciones de mi cuenta">
+                    <a href="my-orders.html"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span>Mis pedidos<small>Consulta tus compras y su estado</small></span><span aria-hidden="true">›</span></a>
+                    <a href="cart.html"><i class="fas fa-shopping-cart" aria-hidden="true"></i><span>Mi carrito<small>Continúa con tu compra</small></span><span aria-hidden="true">›</span></a>
+                    ${user.isAdmin ? '<a href="admin.html"><i class="fas fa-tachometer-alt" aria-hidden="true"></i><span>Administración<small>Gestiona tu ferretería</small></span><span aria-hidden="true">›</span></a>' : ''}
+                </nav>
+                <div class="account-bottom"><button type="button" class="account-logout" id="account-logout"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Cerrar sesión</button></div>
+            ` : `
+                <div class="account-welcome"><p>Entra a tu cuenta para consultar tus pedidos y guardar tu carrito.</p>
+                    <a class="account-primary" href="login.html">Iniciar sesión <span aria-hidden="true">→</span></a>
+                    <a class="account-secondary" href="login.html#register">Crear una cuenta</a>
+                </div>
+                <div class="account-bottom account-note"><i class="fas fa-shopping-bag" aria-hidden="true"></i> Tus compras, en un solo lugar.</div>
+            `}
+        </section>`;
+
+    const trigger = account.querySelector('.account-trigger');
+    const panel = account.querySelector('.account-panel');
+    const setOpen = open => {
+        panel.hidden = !open;
+        trigger.setAttribute('aria-expanded', String(open));
+    };
+    trigger.addEventListener('click', () => setOpen(panel.hidden), options);
+    document.addEventListener('click', event => {
+        if (!account.contains(event.target)) setOpen(false);
+    }, options);
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !panel.hidden) {
+            setOpen(false);
+            trigger.focus();
+        }
+    }, options);
+    document.addEventListener('focusin', event => {
+        if (!account.contains(event.target)) setOpen(false);
+    }, options);
+    account.querySelector('#account-logout')?.addEventListener('click', async event => {
+        event.currentTarget.disabled = true;
+        event.currentTarget.textContent = 'Cerrando sesión…';
+        await logout();
+    }, options);
+}
+
 // Load footer content
 function loadFooter() {
     const footer = document.getElementById('footer');
     if (!footer) return;
 
+    if (document.body.classList.contains('storefront')) {
+        footer.innerHTML = `<div class="shop-foot"><a href="home.html" class="logo">${shopWordmark()}</a><nav aria-label="Pie de página"><a href="products.html">Catálogo</a><a href="products.html?promo=true">Ofertas</a><a href="cart.html">Carrito</a></nav><small>FerreMax · Ferretería en línea</small></div>`;
+        return;
+    }
     footer.innerHTML = `
         <div class="container">
             <div class="footer-content">

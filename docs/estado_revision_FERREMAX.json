@@ -1,0 +1,236 @@
+{
+  "estado": "pausado_por_el_usuario",
+  "fecha": "2026-12-04",
+  "reanudar": "Solo con nueva autorizacion del usuario.",
+  "guia_pdf": "docs/Guia_lista_chequeo_FERREMAX.pdf",
+  "guia_paginas": 13,
+  "alcance_guia": "Seis criterios tecnicos y ocho de equipo y presentacion. Apartado Git/GitHub omitido por solicitud.",
+  "verificado": {
+    "frontend": {
+      "pruebas_existentes": 4,
+      "aprobadas": 4
+    },
+    "integracion": {
+      "comprobaciones": 38,
+      "aprobadas": 38,
+      "detalle": [
+        [
+          "catalogo conectado a MariaDB",
+          true,
+          ""
+        ],
+        [
+          "rechazo clave incorrecta",
+          true,
+          401
+        ],
+        [
+          "login admin",
+          true,
+          200
+        ],
+        [
+          "identidad y rol",
+          true,
+          ""
+        ],
+        [
+          "crear exige sesion",
+          true,
+          401
+        ],
+        [
+          "POST crea producto",
+          true,
+          201
+        ],
+        [
+          "codigo duplicado rechazado",
+          true,
+          409
+        ],
+        [
+          "GET detalle",
+          true,
+          ""
+        ],
+        [
+          "PUT actualiza precio",
+          true,
+          ""
+        ],
+        [
+          "stock negativo rechazado",
+          true,
+          400
+        ],
+        [
+          "registro cliente",
+          true,
+          201
+        ],
+        [
+          "login cliente",
+          true,
+          ""
+        ],
+        [
+          "cliente sin permiso de eliminar",
+          true,
+          403
+        ],
+        [
+          "guardar carrito y favoritos",
+          true,
+          200
+        ],
+        [
+          "leer preferencias",
+          true,
+          ""
+        ],
+        [
+          "crear pedido",
+          true,
+          201
+        ],
+        [
+          "inventario descontado",
+          true,
+          ""
+        ],
+        [
+          "cliente consulta su pedido",
+          true,
+          ""
+        ],
+        [
+          "otra cuenta sin acceso a pedido",
+          true,
+          404
+        ],
+        [
+          "admin consulta pedido",
+          true,
+          ""
+        ],
+        [
+          "reporte excluye pendientes",
+          true,
+          ""
+        ],
+        [
+          "confirmar pago",
+          true,
+          200
+        ],
+        [
+          "reporte incluye pagados",
+          true,
+          ""
+        ],
+        [
+          "validacion fechas reporte",
+          true,
+          400
+        ],
+        [
+          "reporte exige admin",
+          true,
+          403
+        ],
+        [
+          "cancelar pedido",
+          true,
+          200
+        ],
+        [
+          "cancelacion devuelve inventario",
+          true,
+          ""
+        ],
+        [
+          "reporte excluye cancelados",
+          true,
+          ""
+        ],
+        [
+          "DELETE baja producto",
+          true,
+          200
+        ],
+        [
+          "producto inactivo oculto",
+          true,
+          404
+        ],
+        [
+          "baja logica en base",
+          true,
+          ""
+        ],
+        [
+          "logout",
+          true,
+          ""
+        ],
+        [
+          "sesion revocada",
+          true,
+          401
+        ],
+        [
+          "inicio modulo movil",
+          true,
+          ""
+        ],
+        [
+          "login modulo movil",
+          true,
+          ""
+        ],
+        [
+          "movil lista pedido compartido",
+          true,
+          ""
+        ],
+        [
+          "movil abre detalle compartido",
+          true,
+          ""
+        ],
+        [
+          "catalogo movil",
+          true,
+          ""
+        ]
+      ]
+    },
+    "sintaxis_javascript": {
+      "archivos": 11,
+      "resultado": "correcto"
+    },
+    "paginas_y_recursos": "home, products, login, admin, sales-report de la web y tienda/login del modulo movil respondieron correctamente.",
+    "base": "MariaDB activa. Operaciones de escritura verificadas sobre copia temporal. Copia retirada al finalizar.",
+    "movil": "Modulo Laravel probado por HTTP desde PC. Login, listado y detalle de pedido compartido correctos."
+  },
+  "pendiente": [
+    "Identificar el proyecto Android y revisar como genera el APK.",
+    "Verificar la URL de API y la comunicacion del APK con el backend.",
+    "Probar dispositivo fisico Android por USB.",
+    "Resolver acceso ADB. Intentos con ANDROID_USER_HOME y ANDROID_SDK_HOME no resolvieron Cannot mkdir '\\.android': Permission denied.",
+    "Revisar a fondo la adaptacion visual en telefono. Una captura de escritorio de 420 px mostro contenido cortado en el borde derecho. Falta confirmar el viewport y medir desbordamiento antes de diagnosticar o modificar.",
+    "Ensayo y valoracion de los ocho indicadores de presentacion del equipo."
+  ],
+  "servidores_iniciados": {
+    "web_api": "http://127.0.0.1:8080",
+    "modulo_movil": "http://127.0.0.1:8081",
+    "estado_al_pausar": "Se dejaron iniciados. Al retomar confirmar que siguen disponibles.",
+    "procesos_lanzadores": [
+      15392,
+      20188
+    ]
+  },
+  "cambios": "Se agregaron la guia PDF y este archivo de progreso. Sin cambios al codigo de la aplicacion.",
+  "nota_apk": "La depuracion USB permite instalar y probar. El APK se genera mediante compilacion Android. Requiere conectividad con API y MariaDB."
+}

@@ -1,5 +1,5 @@
 """
-FerreMax - API REST (Python estandar + SQLite, sin dependencias externas).
+FerreMax - API REST (Python + MariaDB mediante PDO MySQL).
 
 El contrato de la API esta documentado en docs/API.md. La futura version en PHP
 debe respetar exactamente las mismas rutas y los mismos JSON, asi el frontend no cambia.
@@ -41,7 +41,7 @@ def load_env_file(path):
 
 load_env_file(BASE_DIR / ".env")
 
-DB_PATH = Path(os.environ.get("FERREMAX_DB", BASE_DIR / "ferreteria.db"))
+DB_PATH = None
 PORT = int(os.environ.get("FERREMAX_PORT", "8000"))
 SESSION_HOURS = int(os.environ.get("FERREMAX_SESSION_HOURS", "12"))
 CORS_ORIGINS = {
@@ -95,24 +95,17 @@ def hash_token(token: str) -> str:
 # Base de datos
 # ----------------------------------------------------------------------------
 def get_db():
-    return database.connect(DB_PATH)
+    if DB_PATH is not None:
+        return database.connect(DB_PATH)
+    import mysql_db
+    return mysql_db.Connection()
 
 
 def setup_database():
-    database.initialize(DB_PATH, ROOT_DIR, hash_password)
-
-
-def sync_catalog():
-    setup_database()
-    conn = get_db()
-    try:
-        with conn:
-            for data in json.loads((BASE_DIR / 'seed' / 'products.json').read_text(encoding='utf-8')):
-                old = conn.execute('SELECT Id_Producto FROM Producto WHERE Codigo=?', (data['code'],)).fetchone()
-                database.save_product(conn, data, old[0] if old else None, preserve_stock=True)
-        print('[catalogo] Catalogo sincronizado; stock existente conservado')
-    finally:
-        conn.close()
+    if DB_PATH is not None:
+        database.initialize(DB_PATH, ROOT_DIR, hash_password)
+    else:
+        database.initialize_mysql(ROOT_DIR, hash_password)
 
 
 def reset_password(email):
@@ -344,8 +337,9 @@ class Handler(SimpleHTTPRequestHandler):
                         raise ApiError(400, 'Carrito invalido')
                 if any(type(i) is not int or i <= 0 for i in data['wishlist']):
                     raise ApiError(400, 'Favoritos invalidos')
-                database.write_preferences(conn, user['id_usuario'], data)
-                conn.commit()
+                with conn:
+                    conn.execute('BEGIN IMMEDIATE')
+                    database.write_preferences(conn, user['id_usuario'], data)
                 return self.send_json({'saved': True})
         if route == "categories" and method == "GET":
             rows = conn.execute("SELECT DISTINCT c.Nombre FROM Categoria c JOIN Producto p ON p.Id_Categoria=c.Id_Categoria WHERE p.Estado_Publicacion='activo' ORDER BY c.Nombre")
@@ -499,7 +493,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     # -- productos ----------------------------------------------------------
     def list_products(self, conn, q):
-        sql, args = "SELECT * FROM (" + database.PRODUCT_SELECT + ") WHERE activo=1", []
+        sql, args = "SELECT * FROM (" + database.PRODUCT_SELECT + ") AS catalogo WHERE activo=1", []
         if q.get("category"):
             sql += " AND categoria = ?"; args.append(q["category"])
         if q.get("brand"):
@@ -547,11 +541,12 @@ class Handler(SimpleHTTPRequestHandler):
         d.update(name=name, code=code, category=category.lower(), price=price, oldPrice=old_price, inStock=stock)
         if len(name) > 150 or len(code) > 50 or len(category) > 50:
             raise ApiError(400, 'Nombre, codigo o categoria demasiado largos')
-        previous = conn.execute('SELECT Stock_Total FROM Inventario WHERE Id_Producto=?', (pid,)).fetchone() if pid else None
-        if pid is not None and not previous:
-            raise ApiError(404, 'Producto no encontrado')
         try:
             with conn:
+                conn.execute('BEGIN IMMEDIATE')
+                previous = conn.execute('SELECT Stock_Total FROM Inventario WHERE Id_Producto=?', (pid,)).fetchone() if pid else None
+                if pid is not None and not previous:
+                    raise ApiError(404, 'Producto no encontrado')
                 pid = database.save_product(conn, d, pid)
                 delta = stock - (previous[0] if previous else 0)
                 if delta:
@@ -566,11 +561,24 @@ class Handler(SimpleHTTPRequestHandler):
     def delete_product(self, conn, pid):
         self.current_user(conn, admin=True)
         with conn:
-            cur = conn.execute("UPDATE Producto SET Estado_Publicacion='inactivo' WHERE Id_Producto=?", (pid,))
-            if not cur.rowcount:
+            conn.execute('BEGIN IMMEDIATE')
+            if not conn.execute('SELECT Id_Producto FROM Producto WHERE Id_Producto=?', (pid,)).fetchone():
                 raise ApiError(404, 'Producto no encontrado')
-            self.audit(conn, 'Eliminar producto #' + str(pid), 'Producto', pid)
-        self.send_json({'message': 'Producto eliminado'})
+            conn.execute('SAVEPOINT eliminar_producto')
+            conn.execute('DELETE FROM Inventario WHERE Id_Producto=?', (pid,))
+            try:
+                conn.execute('DELETE FROM Producto WHERE Id_Producto=?', (pid,))
+            except sqlite3.IntegrityError:
+                conn.execute('ROLLBACK TO SAVEPOINT eliminar_producto')
+                conn.execute("UPDATE Producto SET Estado_Publicacion='inactivo' WHERE Id_Producto=?", (pid,))
+                action = 'Desactivar producto'
+                message = 'Producto desactivado porque tiene registros relacionados. Se conservaron sus datos.'
+            else:
+                action = 'Eliminar producto'
+                message = 'Producto eliminado de la base de datos.'
+            conn.execute('RELEASE SAVEPOINT eliminar_producto')
+            self.audit(conn, action + ' #' + str(pid), 'Producto', pid)
+        self.send_json({'message': message})
 
     # -- pedidos ------------------------------------------------------------
     def create_order(self, conn, cashier=None):
@@ -761,8 +769,5 @@ if __name__ == "__main__":
             print("Uso: python app.py --reset-password correo@ejemplo.com")
         else:
             reset_password(sys.argv[idx + 1])
-    elif "--sync-catalog" in sys.argv:
-        setup_database()
-        sync_catalog()
     else:
         run_server(int(sys.argv[1]) if len(sys.argv) > 1 else PORT)

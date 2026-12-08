@@ -164,3 +164,10 @@
 .auth-tab.active { background: white; border: 0; box-shadow: var(--box-shadow); }
 .auth-form-container { padding: 23px 4px 0; }
 .auth-form h2 { text-align: left; font-size: 27px; letter-spacing: -1px; }
+@media (max-width: 700px) {
+    .auth-container { grid-template-columns: 1fr; margin: 24px 16px; }
+    .login-photo { min-height: 160px; padding: 24px; gap: 24px; }
+    .login-photo h1 { font-size: 34px; letter-spacing: -1px; }
+    .auth-card { padding: 24px 20px; }
+    .remember-forgot { flex-wrap: wrap; gap: 12px; }
+}

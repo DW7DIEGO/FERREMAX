@@ -66,6 +66,9 @@ const api = {
     register: (name, email, password) => apiRequest('/register', { method: 'POST', body: { name, email, password } }),
     logout: () => apiRequest('/logout', { method: 'POST', auth: true }),
     me: () => apiRequest('/me', { auth: true }),
+    salesReport: dates => apiRequest('/admin/reports/sales?' + dates, { auth: true }),
+    myOrders: () => apiRequest('/orders', { auth: true }),
+    myOrder: id => apiRequest('/orders/' + encodeURIComponent(id), { auth: true }),
     products: () => apiRequest('/products'),
     createOrder: (items, shipping = 'standard', address = '', phone = '', city = '') => apiRequest('/orders', { method: 'POST', body: { items, shipping, address, phone, city }, auth: true }),
 

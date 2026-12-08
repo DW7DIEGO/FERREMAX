@@ -245,26 +245,32 @@ def initialize(path, root, hash_password):
     conn = connect(path)
     try:
         conn.executescript(schema)
-        with conn:
-            for name in ('admin', 'cliente', 'vendedor', 'domiciliario'):
-                role(conn, name)
-            if not conn.execute(USER_SELECT + " WHERE r.Nombre_Rol='admin'").fetchone():
-                email = os.environ.get('FERREMAX_ADMIN_EMAIL', 'admin@ferremax.local').strip().lower()
-                password = os.environ.get('FERREMAX_ADMIN_PASSWORD')
-                generated = not password
-                if generated:
-                    import secrets
-                    password = secrets.token_urlsafe(12)
-                conn.execute("INSERT INTO Usuario (Id_Rol,Nombre,Correo,Password_Hash,Estado) VALUES (?,'Administrador FerreMax',?,?,'activo')", (role(conn, 'admin'), email, hash_password(password)))
-                print('[setup] Administrador creado:', email)
-                if generated:
-                    print('[setup] Clave temporal (se muestra una sola vez):', password)
-            store(conn)
-            if not conn.execute('SELECT 1 FROM Producto LIMIT 1').fetchone():
-                seed = root / 'server' / 'seed' / 'products.json'
-                if seed.exists():
-                    for data in json.loads(seed.read_text(encoding='utf-8')):
-                        save_product(conn, data)
-            validate(conn)
+        bootstrap(conn, hash_password)
+        validate(conn)
     finally:
         conn.close()
+
+
+def initialize_mysql(root, hash_password):
+    import mysql_db
+    with closing(mysql_db.Connection()) as conn:
+        with mysql_db.install(conn, root / 'database'):
+            bootstrap(conn, hash_password)
+
+
+def bootstrap(conn, hash_password):
+    with conn:
+        for name in ('admin', 'cliente', 'vendedor', 'domiciliario'):
+            role(conn, name)
+        if not conn.execute(USER_SELECT + " WHERE r.Nombre_Rol='admin'").fetchone():
+            email = os.environ.get('FERREMAX_ADMIN_EMAIL', 'admin@ferremax.local').strip().lower()
+            password = os.environ.get('FERREMAX_ADMIN_PASSWORD')
+            generated = not password
+            if generated:
+                import secrets
+                password = secrets.token_urlsafe(12)
+            conn.execute("INSERT INTO Usuario (Id_Rol,Nombre,Correo,Password_Hash,Estado) VALUES (?,'Administrador FerreMax',?,?,'activo')", (role(conn, 'admin'), email, hash_password(password)))
+            print('[setup] Administrador creado:', email)
+            if generated:
+                print('[setup] Clave temporal (se muestra una sola vez):', password)
+        store(conn)

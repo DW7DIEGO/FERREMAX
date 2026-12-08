@@ -30,3 +30,25 @@ server/.env
 *.sqlite
 __pycache__/
 *.pyc
+
+/laravel/vendor/
+/laravel/bootstrap/cache/*.php
+/laravel/storage/framework/
+# Entornos, claves, respaldos y archivos de ejecucion
+.env.*
+!.env.example
+.end
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite3
+*.db-*
+*.sqlite-*
+*.bak
+*.backup
+backups/
+/laravel/storage/
+/laravel/public/storage
+/.codex/
+/.agents/

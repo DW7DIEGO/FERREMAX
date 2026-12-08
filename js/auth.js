@@ -35,16 +35,20 @@ function setFormLoading(isLoading, form) {
 function initAuthTabs() {
     const tabs = document.querySelectorAll('.auth-tab');
     const forms = document.querySelectorAll('.auth-form');
+    const selectTab = target => {
+        tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.tab === target));
+        forms.forEach(form => form.classList.toggle('active', form.id === `${target}-form`));
+    };
     tabs.forEach(tab => {
         tab.addEventListener('click', function () {
             const target = this.getAttribute('data-tab');
-            tabs.forEach(t => t.classList.remove('active'));
-            this.classList.add('active');
-            forms.forEach(form => {
-                form.classList.toggle('active', form.id === `${target}-form`);
-            });
+            selectTab(target);
+            window.history.replaceState(null, '', '#' + target);
         });
     });
+    const selectFromHash = () => selectTab(window.location.hash === '#register' ? 'register' : 'login');
+    selectFromHash();
+    window.addEventListener('hashchange', selectFromHash);
 }
 
 function initRegisterForm() {
@@ -131,19 +135,8 @@ function redirectToLogin(e) {
 
 function checkAuthStatus() {
     const user = getCurrentUser();
-    const userIcon = document.getElementById('user-icon');
     const currentPage = window.location.pathname.split('/').pop();
-
-    if (userIcon) {
-        // Se reemplaza el nodo para no acumular listeners repetidos
-        const fresh = userIcon.cloneNode(false);
-        fresh.innerHTML = `<i class="fas ${user ? 'fa-user-check' : 'fa-user'}"></i>`;
-        fresh.title = user ? `Cerrar sesión (${user.name})` : 'Iniciar sesión';
-        fresh.addEventListener('click', user
-            ? function (e) { e.preventDefault(); logout(); }
-            : redirectToLogin);
-        userIcon.replaceWith(fresh);
-    }
+    renderAccountMenu(user);
 
     if (user && currentPage === 'login.html') {
         window.location.href = user.isAdmin ? 'admin.html' : 'home.html';

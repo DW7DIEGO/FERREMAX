@@ -1,3 +1,4 @@
+import re
 import contextlib
 import io
 import json
@@ -43,20 +44,19 @@ class DatabaseTests(unittest.TestCase):
         conn.close()
 
     def test_schema_keeps_er_and_web_extensions(self):
-        er = sqlite3.connect(':memory:')
-        er.executescript((ROOT / 'database/ferremax_er_sqlite.sql').read_text(encoding='utf-8'))
-        expected = {r[0] for r in er.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}
+        dump = (ROOT / 'database/ferremax.sql').read_text(encoding='utf-8')
+        extension = (ROOT / 'database/ferremax_web.sql').read_text(encoding='utf-8')
+        expected = set(re.findall(r'CREATE TABLE (?:IF NOT EXISTS )?`?(\w+)', dump + extension, re.I))
         conn = sqlite3.connect(':memory:')
         schema = (ROOT / 'database/schema.sql').read_text(encoding='utf-8')
         self.assertNotIn('--', schema)
         conn.executescript(schema)
         conn.executescript(schema)
         actual = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}
-        self.assertTrue(expected.issubset(actual))
+        self.assertEqual({name.lower() for name in expected}, {name.lower() for name in actual})
         self.assertEqual(len(actual), 31)
         self.assertEqual(conn.execute('PRAGMA user_version').fetchone()[0], 3)
         conn.close()
-        er.close()
 
     def test_migration_preserves_data_and_is_repeatable(self):
         with tempfile.TemporaryDirectory() as directory:

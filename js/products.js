@@ -1,24 +1,21 @@
 // products.js - Products related functionality
 
-// Catalogo local de respaldo: se usa solo si la API no responde.
-// Cuando la API funciona, `products` se reemplaza con los datos de la base de datos.
 let products = [];
 let catalogAvailable = false;
 
 // Filtros extra que vienen de la URL (buscador y ofertas)
 const urlFilters = { search: '', promo: false };
 
-// Intenta cargar el catalogo desde la API; si falla, deja el catalogo local
 async function syncProductsFromApi() {
     try {
         const data = await api.products();
-        if (!Array.isArray(data.products)) throw new Error('Cat?logo inv?lido');
+        if (!Array.isArray(data.products)) throw new Error('Catálogo inválido');
         products = data.products;
         catalogAvailable = true;
     } catch (e) {
         products = [];
         catalogAvailable = false;
-        console.warn('No se pudo cargar el cat?logo:', e.message);
+        console.warn('No se pudo cargar el catálogo:', e.message);
     }
 }
 
@@ -32,11 +29,11 @@ document.addEventListener('DOMContentLoaded', async function() {
     await syncProductsFromApi();
     if (!catalogAvailable) {
         const container = document.getElementById('products-grid') || document.getElementById('featured-products');
-        if (container) container.textContent = 'No se pudo cargar el cat?logo. Comprueba la conexi?n y recarga la p?gina.';
+        if (container) container.textContent = 'No se pudo cargar el catálogo. Inicia el servidor de FerreMax y recarga la página.';
         if (document.getElementById('product-main-image')) {
             const button = document.getElementById('add-to-cart');
             if (button) button.disabled = true;
-            alert('No se pudo cargar el producto. Comprueba la conexi?n y recarga la p?gina.');
+            alert('No se pudo cargar el producto. Inicia el servidor de FerreMax y recarga la página.');
         }
         return;
     }

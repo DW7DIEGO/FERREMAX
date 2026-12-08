@@ -1,8 +1,8 @@
-{
+﻿{
   "name": "ferremax",
   "private": true,
-  "version": "1.1.0",
-  "description": "FerreMax - sistema web de ferretería (frontend estático + API)",
+  "version": "1.2.0",
+  "description": "FerreMax - sistema web de ferreterÃ­a (frontend estÃ¡tico + API)",
   "scripts": {
     "dev": "vite",
     "api": "python server/app.py"
@@ -11,3 +11,4 @@
     "vite": "^5.4.2"
   }
 }
+

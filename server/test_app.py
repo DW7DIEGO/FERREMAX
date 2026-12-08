@@ -128,7 +128,12 @@ class Integration(unittest.TestCase):
         self.assertEqual(self.request('/api/admin/settings', rates, admin, 'PUT')[0], 200)
         self.assertEqual(self.request('/api/settings')[1]['settings'], rates)
         self.assertEqual(self.request('/api/preferences')[0], 401)
-        state = {'cart': [], 'wishlist': [1]}
+        product_data = {'name': 'Prueba favoritos', 'code': 'FAV-TEST', 'category': 'herramientas', 'price': 1000, 'inStock': 2}
+        status, created = self.request('/api/products', product_data, admin)
+        self.assertEqual(status, 201)
+        product_id = created['product']['id']
+        self.assertIn(product_id, [product['id'] for product in self.request('/api/products')[1]['products']])
+        state = {'cart': [], 'wishlist': [product_id]}
         self.assertEqual(self.request('/api/preferences', state, admin, 'PUT')[0], 200)
         self.assertEqual(self.request('/api/preferences', token=admin)[1]['preferences'], state)
         self.assertTrue(self.request('/api/admin/activity', token=admin)[1]['activity'])

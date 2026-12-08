@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reporte de ventas · FerreMax</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/reports.css">
+</head>
+<body>
+<main class="report-page" data-sales-report>
+    <a href="admin.html">Volver a administración</a>
+    <h1>Reporte de ventas</h1>
+    <form class="report-filters">
+        <label>Desde <input type="date" name="from" required></label>
+        <label>Hasta <input type="date" name="to" required></label>
+        <button class="btn btn-primary">Consultar</button>
+    </form>
+    <p role="status"></p>
+    <div class="report-table">
+        <table aria-label="Ventas del período">
+            <thead><tr><th>Pedido</th><th>Fecha</th><th>Cliente</th><th>Canal</th><th>Estado</th><th>Importe</th></tr></thead>
+            <tbody></tbody>
+            <tfoot><tr><th colspan="5" scope="row">Total del período</th><td></td></tr></tfoot>
+        </table>
+    </div>
+</main>
+<script src="../js/config.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/reports.js"></script>
+</body>
+</html>

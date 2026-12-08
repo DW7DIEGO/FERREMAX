@@ -1,8 +1,9 @@
 # Base de datos integrada con el modelo ER
 
-La web utiliza una sola base SQLite: `server/ferreteria.db`.
-El esquema definitivo, sin comentarios SQL, es `database/schema.sql`.
-`database/ferremax_er_sqlite.sql` conserva el ER original como referencia; no es el archivo de instalación de la web.
+Este documento describe el esquema SQLite anterior y su migracion historica.
+La instalacion actual usa MariaDB. Consulta [el README del servidor](../server/README.md).
+El archivo SQLite de esta instalacion quedo archivado en
+`server/backups/ferreteria-anterior.db`.
 
 ## Qué se integró
 
