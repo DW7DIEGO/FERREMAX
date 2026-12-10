@@ -165,10 +165,11 @@ function initCartFunctionality() {
             try {
                 // El servidor recalcula los precios; el cliente solo envia producto y cantidad
                 await preferenceSave.catch(() => {});
-                const data = await api.createOrder(cart.map(i => ({ product_id: i.id, quantity: i.quantity })), (document.querySelector('input[name="shipping"]:checked')?.id || 'shipping-standard').replace('shipping-', ''), document.getElementById('delivery-address').value, document.getElementById('delivery-phone').value, document.getElementById('delivery-city').value);
+                const data = await api.createOrder(cart.map(i => ({ product_id: i.id, quantity: i.quantity })), (document.querySelector('input[name="shipping"]:checked')?.id || 'shipping-standard').replace('shipping-', ''), document.getElementById('delivery-address').value, document.getElementById('delivery-phone').value, document.getElementById('delivery-city').value, getCheckoutRequestId());
+                sessionStorage.removeItem('ferremax_checkout_request');
                 await writeStoredList('cart', []).catch(() => {});
                 alert(`¡Pedido #${data.order.id} registrado! Total: ${formatPrice(data.order.total)}`);
-                window.location.href = 'home.html';
+                window.location.href = 'payment.html?order=' + encodeURIComponent(data.order.id);
             } catch (error) {
                 if (error.status === 401) {
                     alert('Tu sesión expiró. Inicia sesión de nuevo.');
@@ -336,3 +337,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         updateShippingCost(); button.disabled = false;
     } catch (error) { button.textContent = 'Inicia el servidor para comprar'; }
 });
+
+function getCheckoutRequestId() {
+    let value = sessionStorage.getItem('ferremax_checkout_request');
+    if (!value) {
+        value = crypto.randomUUID();
+        sessionStorage.setItem('ferremax_checkout_request', value);
+    }
+    return value;
+}

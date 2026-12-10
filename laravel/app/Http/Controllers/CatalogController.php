@@ -39,16 +39,16 @@ final class CatalogController
         ]);
         abort_if($v->fails(), 400, $v->errors()->first());
         $query = self::products()->where('p.Estado_Publicacion', 'activo');
-        if (!empty($q['category'])) {
+        if (! empty($q['category'])) {
             $query->where('c.Nombre', $q['category']);
         }
-        if (!empty($q['brand'])) {
+        if (! empty($q['brand'])) {
             $query->whereRaw('LOWER(p.Marca) = ?', [mb_strtolower($q['brand'])]);
         }
         if (isset($q['max_price']) && $q['max_price'] !== '') {
             $query->where('p.Precio', '<=', $q['max_price']);
         }
-        if (!empty($q['search'])) {
+        if (! empty($q['search'])) {
             $search = '%'.mb_strtolower($q['search']).'%';
             $query->whereRaw('(LOWER(p.Nombre) LIKE ? OR LOWER(p.Descripcion_Corta) LIKE ?)', [$search, $search]);
         }
@@ -59,6 +59,7 @@ final class CatalogController
             'price-low' => ['p.Precio', 'asc'], 'price-high' => ['p.Precio', 'desc'],
             'name-asc' => ['p.Nombre', 'asc'], 'name-desc' => ['p.Nombre', 'desc'],
         ][$q['sort'] ?? ''] ?? ['p.Id_Producto', 'asc'];
+
         return response()->json(['products' => $query->orderBy(...$order)->get()->map(self::serialize(...))]);
     }
 
@@ -73,6 +74,7 @@ final class CatalogController
                 ->orderBy('p.Id_Producto')->limit(2)->get()->map(self::serialize(...));
             $result['settings'] = CheckoutController::rates();
         }
+
         return response()->json($result);
     }
 
@@ -80,6 +82,7 @@ final class CatalogController
     {
         $categories = self::products()->where('p.Estado_Publicacion', 'activo')
             ->select('c.Nombre')->distinct()->orderBy('c.Nombre')->pluck('c.Nombre');
+
         return response()->json(['categories' => $categories]);
     }
 
@@ -107,14 +110,14 @@ final class CatalogController
         foreach (['price', 'oldPrice'] as $field) {
             abort_if(isset($d[$field]) && floor((float) $d[$field]) != (float) $d[$field], 400, 'El precio debe ser entero');
         }
-        abort_if(isset($data['inStock']) && !is_int($data['inStock']), 400, 'El stock debe ser entero');
+        abort_if(isset($data['inStock']) && ! is_int($data['inStock']), 400, 'El stock debe ser entero');
         try {
             $product = DB::transaction(function () use ($d, $id, $admin) {
                 // Match the lock used by the existing checkout during the transition.
                 $store = CheckoutController::lockStore();
 
                 $previous = $id === null ? null : DB::table('Inventario')->where('Id_Producto', $id)->lockForUpdate()->first();
-                abort_if($id !== null && !$previous, 404, 'Producto no encontrado');
+                abort_if($id !== null && ! $previous, 404, 'Producto no encontrado');
                 $category = mb_strtolower($d['category']);
                 DB::table('Categoria')->updateOrInsert(['Nombre' => $category], ['Estado' => 'activo']);
                 $values = [
@@ -148,6 +151,7 @@ final class CatalogController
                     ]);
                 }
                 $this->audit($admin->Id_Usuario, 'Guardar producto #'.$id, $id);
+
                 return self::serialize(self::products()->where('p.Id_Producto', $id)->first());
             }, 3);
         } catch (QueryException $e) {
@@ -156,7 +160,38 @@ final class CatalogController
             }
             throw $e;
         }
+
         return response()->json(['product' => $product], $id === null ? 201 : 200);
+    }
+
+    public function adminIndex(Request $request)
+    {
+        SessionController::user($request, true);
+        $products = self::products()->whereIn('p.Estado_Publicacion', ['activo', 'inactivo'])
+            ->orderBy('p.Id_Producto')->get()->map(
+                fn ($product) => self::serialize($product) + ['status' => $product->Estado_Publicacion]
+            );
+
+        return response()->json(['products' => $products]);
+    }
+
+    public function setStatus(Request $request, int $id)
+    {
+        $admin = SessionController::user($request, true);
+        $status = $request->input('status');
+        abort_unless(in_array($status, ['activo', 'inactivo'], true), 400, 'Estado inválido');
+        DB::transaction(function () use ($id, $status, $admin) {
+            CheckoutController::lockStore();
+            $product = DB::table('Producto')->where('Id_Producto', $id);
+            $current = $product->value('Estado_Publicacion');
+            abort_unless(in_array($current, ['activo', 'inactivo'], true), 404, 'Producto no encontrado');
+            if ($current !== $status) {
+                $product->update(['Estado_Publicacion' => $status]);
+                $this->audit($admin->Id_Usuario, 'Estado de producto #'.$id.': '.$status, $id);
+            }
+        }, 3);
+
+        return response()->json(['id' => $id, 'status' => $status]);
     }
 
     public function destroy(Request $request, int $id)
@@ -169,6 +204,7 @@ final class CatalogController
             abort_unless($updated, 404, 'Producto no encontrado');
             $this->audit($admin->Id_Usuario, 'Eliminar producto #'.$id, $id);
         }, 3);
+
         return response()->json(['message' => 'Producto eliminado']);
     }
 

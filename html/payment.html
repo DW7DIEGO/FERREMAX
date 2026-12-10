@@ -1,0 +1,20 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pago de prueba | FerreMax</title>
+<link rel="stylesheet" href="../css/profile.css">
+<script defer src="../js/config.js"></script><script defer src="../js/api.js"></script><script defer src="../js/payment.js"></script>
+</head>
+<body><main class="profile">
+<nav><a href="home.html">Tienda</a> <a href="my-orders.html">Mis pedidos</a></nav>
+<h1>Revisión del pedido</h1><p id="payment-summary" role="status">Consultando pedido…</p>
+<button id="wompi-checkout" type="button" hidden>Pagar con Wompi Sandbox</button>
+<p id="wompi-status" role="status"></p>
+<form id="trial-payment" hidden>
+<h2>Simulación local de pago</h2>
+<p>Este entorno permite probar resultados sin ingresar datos bancarios.</p>
+<label for="payment-outcome">Resultado de prueba</label>
+<select id="payment-outcome"><option value="pending">Pendiente</option><option value="approved">Aprobado</option><option value="declined">Rechazado</option></select>
+<button>Probar pago</button><p id="payment-result" role="status"></p>
+</form></main></body></html>

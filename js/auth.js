@@ -56,6 +56,14 @@ function initRegisterForm() {
     const errorMessage = document.getElementById('register-error');
     if (!registerForm) return;
 
+    const type = document.getElementById('register-type');
+    const company = document.getElementById('register-company');
+    type.addEventListener('change', () => {
+        company.hidden = type.value !== 'empresa';
+        for (const id of ['register-company-name', 'register-nit']) {
+            document.getElementById(id).required = !company.hidden;
+        }
+    });
     registerForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         const name = document.getElementById('register-name').value.trim();
@@ -63,25 +71,55 @@ function initRegisterForm() {
         const password = document.getElementById('register-password').value;
         const confirmPassword = document.getElementById('register-confirm-password').value;
 
+        registerForm.querySelectorAll('[data-field-error]').forEach(node => node.remove());
+        registerForm.querySelectorAll('[aria-invalid]').forEach(node => node.removeAttribute('aria-invalid'));
         errorMessage.style.display = 'none';
 
         if (!name || !email || !password || !confirmPassword) {
             return showError(errorMessage, 'Por favor completa todos los campos');
         }
-        if (password.length < 8) {
-            return showError(errorMessage, 'La contraseña debe tener al menos 8 caracteres');
+        if ([...password].length < 15 || !/\p{Lu}/u.test(password) || !/[0-9]/.test(password)) {
+            return showError(errorMessage, 'Usa al menos 15 caracteres, una mayúscula y un número');
         }
         if (password !== confirmPassword) {
             return showError(errorMessage, 'Las contraseñas no coinciden');
         }
 
+        const phone = document.getElementById('register-phone').value.replace(/[\s().-]/g, '');
+        if (!/^\+57(?:3[0-9]{9}|60[1-8][0-9]{7})$/.test(phone)) {
+            document.getElementById('register-phone').focus();
+            return showError(errorMessage, 'Ingresa un telefono colombiano valido con +57');
+        }
         setFormLoading(true, registerForm);
         try {
-            await api.register(name, email, password);
+            await api.register(name, email, password, {
+                delivery: {
+                    phone,
+                    address: document.getElementById('register-address').value.trim(),
+                    city: document.getElementById('register-city').value.trim()
+                },
+                customerType: type.value,
+                companyName: document.getElementById('register-company-name').value,
+                nit: document.getElementById('register-nit').value,
+                businessAddress: document.getElementById('register-business-address').value
+            });
             alert('¡Registro exitoso! Ya puedes iniciar sesión.');
             document.querySelector('.auth-tab[data-tab="login"]').click();
             registerForm.reset();
+            type.dispatchEvent(new Event('change'));
         } catch (error) {
+            const fields = {phone: 'register-phone', address: 'register-address', city: 'register-city'};
+            for (const [field, messages] of Object.entries(error.fields || {})) {
+                const input = document.getElementById(fields[field]);
+                if (!input) continue;
+                const message = document.createElement('small');
+                message.dataset.fieldError = field;
+                message.id = input.id + '-error';
+                message.textContent = Array.isArray(messages) ? messages.join(' ') : String(messages);
+                input.setAttribute('aria-invalid', 'true');
+                input.setAttribute('aria-describedby', message.id);
+                input.after(message);
+            }
             showError(errorMessage, error.network
                 ? 'La API no está encendida. Ejecuta iniciar.bat (o "python server/app.py") y vuelve a intentarlo.'
                 : error.message);

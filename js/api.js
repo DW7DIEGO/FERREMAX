@@ -56,21 +56,28 @@ async function apiRequest(path, { method = 'GET', body = null, auth = false } = 
         if (response.status === 401 && auth) clearSession();
         const err = new Error(data.error || 'Error del servidor');
         err.status = response.status;
+        err.fields = data.fields || {};
         throw err;
     }
     return data;
 }
 
 const api = {
+    delivery: () => apiRequest('/me/delivery', { auth: true }),
+    saveDelivery: data => apiRequest('/me/delivery', { method: 'PUT', body: data, auth: true }),
+    updateProfile: name => apiRequest('/me', { method: 'PUT', body: { name }, auth: true }),
+    changePassword: (currentPassword, password) => apiRequest('/me/password', { method: 'PUT', body: { currentPassword, password }, auth: true }),
     login: (email, password) => apiRequest('/login', { method: 'POST', body: { email, password } }),
-    register: (name, email, password) => apiRequest('/register', { method: 'POST', body: { name, email, password } }),
+    register: (name, email, password, customer = {}) => apiRequest('/register', { method: 'POST', body: { name, email, password, ...customer } }),
     logout: () => apiRequest('/logout', { method: 'POST', auth: true }),
     me: () => apiRequest('/me', { auth: true }),
     salesReport: dates => apiRequest('/admin/reports/sales?' + dates, { auth: true }),
     myOrders: () => apiRequest('/orders', { auth: true }),
     myOrder: id => apiRequest('/orders/' + encodeURIComponent(id), { auth: true }),
     products: () => apiRequest('/products'),
-    createOrder: (items, shipping = 'standard', address = '', phone = '', city = '') => apiRequest('/orders', { method: 'POST', body: { items, shipping, address, phone, city }, auth: true }),
+    adminProducts: () => apiRequest('/admin/products', { auth: true }),
+    setProductStatus: (id, status) => apiRequest('/admin/products/' + id + '/status', { method: 'PUT', body: { status }, auth: true }),
+    createOrder: (items, shipping = 'standard', address = '', phone = '', city = '', requestId = undefined) => apiRequest('/orders', { method: 'POST', body: { items, shipping, address, phone, city, requestId }, auth: true }),
 
     // --- Administración (el servidor exige rol admin en todas) ---
     chargePos: body => apiRequest('/admin/pos', {method: 'POST', body, auth: true}),

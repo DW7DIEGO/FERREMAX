@@ -1,8 +1,8 @@
 // admin.js - Panel de administración (todos los datos vienen de la API / base de datos)
 
 const adminState = { products: [], editingId: null };
-const ORDER_TRANSITIONS = {pendiente: ['pagado','cancelado'], pagado: ['enviado','cancelado'], enviado: ['entregado','cancelado'], entregado: ['cancelado'], cancelado: []};
-const ORDER_STATUSES = ['pendiente', 'pagado', 'enviado', 'entregado', 'cancelado'];
+const ORDER_TRANSITIONS = {pendiente: ['pagado','cancelado'], pagado: ['preparacion','enviado','cancelado'], preparacion: ['enviado','cancelado'], enviado: ['entregado','cancelado'], entregado: ['cancelado'], cancelado: []};
+const ORDER_STATUSES = ['pendiente', 'pagado', 'preparacion', 'enviado', 'entregado', 'cancelado'];
 
 document.addEventListener('DOMContentLoaded', async function () {
 
@@ -13,6 +13,8 @@ document.addEventListener('DOMContentLoaded', async function () {
     initPos();
     initProductsPage();
     initManagement();
+    document.getElementById('refresh-paid-notifications').addEventListener('click', loadPaidNotifications);
+    loadPaidNotifications();
     loadDashboard();
     loadProductsTable();
 });
@@ -154,7 +156,7 @@ function initProductsPage() {
         if (e.target.id === 'product-modal') closeProductModal();
     });
     document.getElementById('product-form').addEventListener('submit', saveProduct);
-    ['product-search', 'product-category-filter', 'product-stock-filter'].forEach(id => {
+    ['product-search', 'product-category-filter', 'product-stock-filter', 'product-status-filter'].forEach(id => {
         document.getElementById(id).addEventListener('input', () => { pages.products = 1; renderProductsTable(); });
     });
 
@@ -166,23 +168,22 @@ function initProductsPage() {
         const product = adminState.products.find(p => p.id === id);
         if (!product) return;
         if (btn.dataset.action === 'edit') return openProductModal(product);
-        if (confirm(`¿Eliminar "${product.name}"? Si tiene registros relacionados, se desactivará.`)) {
-            try {
-                const result = await api.deleteProduct(id);
-                adminState.products = adminState.products.filter(p => p.id !== id);
-                renderProductsTable();
-                await loadProductsTable();
-                alert(result.message);
-            } catch (error) {
-                showAdminError(error);
-            }
+        const status = product.status === 'activo' ? 'inactivo' : 'activo';
+        btn.disabled = true;
+        try {
+            await api.setProductStatus(id, status);
+            await loadProductsTable();
+        } catch (error) {
+            showAdminError(error);
+        } finally {
+            btn.disabled = false;
         }
     });
 }
 
 async function loadProductsTable() {
     try {
-        const data = await api.products();
+        const data = await api.adminProducts();
         adminState.products = data.products;
         const select = document.getElementById('product-category-filter');
         const current = select.value;
@@ -194,7 +195,7 @@ async function loadProductsTable() {
             categories.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
         renderProductsTable();
         const totals = new Map();
-        for (const p of data.products) totals.set(p.category, (totals.get(p.category) || 0) + 1);
+        for (const p of data.products.filter(product => product.status === 'activo')) totals.set(p.category, (totals.get(p.category) || 0) + 1);
         const groups = [...totals].sort((a,b) => b[1] - a[1]);
         document.getElementById('category-summary').innerHTML = groups.map(([category, count]) =>
             `<div class="category-stat"><span>${escapeHtml(category)}</span><meter min="0" max="${groups[0][1]}" value="${count}" aria-label="${escapeHtml(category)}"></meter><b>${count}</b></div>`
@@ -209,7 +210,9 @@ function renderProductsTable() {
     const category = document.getElementById('product-category-filter').value;
     const stock = document.getElementById('product-stock-filter').value;
 
+    const status = document.getElementById('product-status-filter').value;
     const rows = adminState.products.filter(p =>
+        (!status || p.status === status) &&
         (!text || `${p.name} ${p.code}`.toLowerCase().includes(text)) &&
         (!category || p.category === category) &&
         (!stock || (stock === 'out' && p.inStock === 0) || (stock === 'low' && p.inStock > 0 && p.inStock <= 5) || (stock === 'ok' && p.inStock > 5)));
@@ -231,7 +234,7 @@ function renderProductsTable() {
             <td><span class="status ${cls}">${Number(p.inStock)} · ${cls === 'danger' ? 'Agotado' : cls === 'warning' ? 'Stock bajo' : 'En stock'}</span></td>
             <td class="actions">
                 <button class="btn-icon" data-action="edit" data-id="${Number(p.id)}" title="Editar"><i class="fas fa-edit"></i></button>
-                <button class="btn-icon" data-action="delete" data-id="${Number(p.id)}" title="Eliminar"><i class="fas fa-trash-alt"></i></button>
+                <button class="btn-icon" data-action="status" data-id="${Number(p.id)}">${p.status === 'activo' ? 'Desactivar' : 'Reactivar'}</button>
             </td>
         </tr>`;
     }).join('');
@@ -464,4 +467,46 @@ async function loadSettings() {
         for (const k of ['standard','express','freeFrom']) document.getElementById('rate-' + k).value = settings[k];
         document.getElementById('activity-history').innerHTML = activity.map(a => `<p>${escapeHtml(formatDate(a.fecha))} &middot; ${escapeHtml(a.email || 'Usuario eliminado')} &middot; ${escapeHtml(a.accion)}</p>`).join('') || '<p>No hay acciones registradas.</p>';
     } catch (error) { showAdminError(error); }
+}
+
+async function loadPaidNotifications() {
+    const list = document.getElementById('paid-notifications');
+    const refresh = document.getElementById('refresh-paid-notifications');
+    refresh.disabled = true;
+    try {
+        const {notifications} = await apiRequest('/admin/notifications', {auth: true});
+        list.replaceChildren();
+        if (!notifications.length) list.textContent = 'Sin avisos pendientes.';
+        const {incidents} = await apiRequest('/admin/payments/incidents', {auth: true});
+        for (const incident of incidents) {
+            const warning = document.createElement('p');
+            warning.textContent = 'Revisar pago fuera de reserva: pedido #' + incident.Id_Pedido + ' ? transaccion ' + (incident.Transaccion || incident.Clave);
+            list.append(warning);
+        }
+        for (const notice of notifications) {
+            const row = document.createElement('div');
+            const text = document.createElement('p');
+            text.textContent = 'Pedido #' + notice.id + ' ? ' + formatPrice(notice.total) + ' ? ' + notice.status;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = 'Marcar le?do';
+            button.addEventListener('click', async () => {
+                button.disabled = true;
+                try {
+                    await apiRequest('/admin/notifications/' + notice.id + '/read', {method: 'PUT', auth: true});
+                    row.remove();
+                    if (!list.children.length) list.textContent = 'Sin avisos pendientes.';
+                } catch (error) {
+                    button.disabled = false;
+                    showAdminError(error);
+                }
+            });
+            row.append(text, button);
+            list.append(row);
+        }
+    } catch (error) {
+        list.textContent = error.message + ' Usa Actualizar avisos para reintentar.';
+    } finally {
+        refresh.disabled = false;
+    }
 }

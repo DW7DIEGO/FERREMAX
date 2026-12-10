@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/admin.css">
     <link rel="stylesheet" href="../css/icons.css">
+    <link rel="stylesheet" href="../css/industrial.css">
+    <script defer src="../js/industrial.js"></script>
 </head>
 <body>
     <div class="admin-container">
@@ -78,6 +80,12 @@
             </header>
             
             <div class="admin-page" id="dashboard-page" style="display: block;">
+                <section class="paid-notifications" aria-labelledby="paid-notification-title">
+                    <h2 id="paid-notification-title">Pedidos pagados</h2>
+                    <button id="refresh-paid-notifications" type="button">Actualizar avisos</button>
+                    <div id="paid-notifications" role="status">Consultando avisos...</div>
+                </section>
+
                 <section class="overview-hero"><div><time id="today"></time><h1>Resumen de operación</h1><a class="hero-link" href="products.html">Ver catálogo <span aria-hidden="true">↗</span></a></div></section>
                 
                 <div class="stats-cards">
@@ -150,6 +158,11 @@
                 <div class="page-filters">
                     <div class="search-bar">
                         <input aria-label="Buscar productos" type="search" id="product-search" placeholder="Buscar por nombre o código...">
+                        <select id="product-status-filter" aria-label="Estado de publicación">
+                            <option value="activo">Activos</option>
+                            <option value="inactivo">Inactivos</option>
+                            <option value="">Todos</option>
+                        </select>
                         <span class="btn-icon" aria-hidden="true"><i class="fas fa-search"></i></span>
                     </div>
                     <div class="filter-options">

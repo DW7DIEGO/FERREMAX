@@ -32,6 +32,7 @@ __pycache__/
 *.pyc
 
 /laravel/vendor/
+/laravel/.phpunit.cache/
 /laravel/bootstrap/cache/*.php
 /laravel/storage/framework/
 # Entornos, claves, respaldos y archivos de ejecucion

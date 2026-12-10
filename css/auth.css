@@ -171,3 +171,34 @@
     .auth-card { padding: 24px 20px; }
     .remember-forgot { flex-wrap: wrap; gap: 12px; }
 }
+
+/* Register sections share the spacing and controls of the surrounding form. */
+#register-form > fieldset {
+    min-inline-size: 0;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    border: 0;
+}
+#register-form > fieldset[hidden] { display: none; }
+#register-form > fieldset > legend {
+    float: none;
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin: 0 0 1rem;
+    color: var(--gray-800);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: normal;
+}
+#register-form > fieldset > .form-group { margin: 0 0 1rem; }
+#register-form > fieldset > .form-group:last-child { margin-bottom: 0; }
+#register-form > fieldset label { display: block; margin: 0 0 .5rem; }
+#register-form > fieldset input {
+    display: block;
+    width: 100%;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font: inherit;
+}

@@ -1,0 +1,455 @@
+%PDF-1.4
+%âãÏÓ
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 8 /Kids [4 0 R 6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R 18 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 4384 >>
+stream
+BT /F1 15 Tf 45 790 Td (Guía de código de FERREMAX) Tj ET
+BT /F1 12 Tf 45 758 Td (Ejecutar y verificar) Tj ET
+BT /F1 10 Tf 45 729 Td (En desarrollo, inicia MySQL desde XAMPP y abre iniciar-laravel.bat. La tienda está en) Tj ET
+BT /F1 10 Tf 45 715 Td (http://127.0.0.1:8080/html/home.html y administración en /html/admin.html. Laravel usa PHP,) Tj ET
+BT /F1 10 Tf 45 701 Td (las dependencias de Composer en laravel/vendor y las variables DB_* descritas en) Tj ET
+BT /F1 10 Tf 45 687 Td (laravel/.env.example. Consulta el README para preparar una copia local de MariaDB. El lanzador) Tj ET
+BT /F1 10 Tf 45 673 Td (iniciar.bat corresponde al backend histórico de Python.) Tj ET
+BT /F1 10 Tf 45 652 Td (Desde la raíz, ejecuta npm.cmd run verify para comprobar sintaxis, Pint y las suites de) Tj ET
+BT /F1 10 Tf 45 638 Td (frontend, Python y Laravel. Las suites usan entornos aislados. Para comprobar reactivación en) Tj ET
+BT /F1 10 Tf 45 624 Td (una instalación local de pruebas, inicia sesión como administrador, desactiva una referencia,) Tj ET
+BT /F1 10 Tf 45 610 Td (búscala en Inactivos y reactívala. Comprueba el mismo ID, stock e imágenes y su regreso al) Tj ET
+BT /F1 10 Tf 45 596 Td (catálogo.) Tj ET
+BT /F1 12 Tf 45 575 Td (Quiero cambiar…) Tj ET
+BT /F1 10 Tf 45 546 Td (| Tarea | Ubicación |) Tj ET
+BT /F1 10 Tf 45 532 Td (| --- | --- |) Tj ET
+BT /F1 10 Tf 45 518 Td (| Catálogo público y administración de productos |) Tj ET
+BT /F1 10 Tf 45 504 Td (laravel/app/Http/Controllers/CatalogController.php |) Tj ET
+BT /F1 10 Tf 45 490 Td (| Filtros y filas de administración | html/admin.html, js/admin.js, css/admin.css |) Tj ET
+BT /F1 10 Tf 45 476 Td (| Consumidor HTTP y sesión | js/api.js, js/auth.js,) Tj ET
+BT /F1 10 Tf 45 462 Td (laravel/app/Http/Controllers/SessionController.php |) Tj ET
+BT /F1 10 Tf 45 448 Td (| Creación de pedidos y tarifas | laravel/app/Http/Controllers/CheckoutController.php,) Tj ET
+BT /F1 10 Tf 45 434 Td (html/cart.html, js/cart.js |) Tj ET
+BT /F1 10 Tf 45 420 Td (| Pedidos propios y administración | laravel/app/Http/Controllers/OrdersController.php,) Tj ET
+BT /F1 10 Tf 45 406 Td (OrderAdminController.php en la misma carpeta, html/my-orders.html |) Tj ET
+BT /F1 10 Tf 45 392 Td (| Esquema y contratos | database/, laravel/routes/api.php, docs/API.md |) Tj ET
+BT /F1 10 Tf 45 371 Td (En VS Code, usa **Ctrl + P** para abrir un archivo por nombre y **Ctrl + Shift + F** para) Tj ET
+BT /F1 10 Tf 45 357 Td (buscar texto en el proyecto.) Tj ET
+BT /F1 12 Tf 45 336 Td (Cambio de reactivación) Tj ET
+BT /F1 10 Tf 45 307 Td (- GET /api/admin/products requiere administrador y devuelve {products: [...]} con el campo) Tj ET
+BT /F1 10 Tf 45 293 Td (adicional status.) Tj ET
+BT /F1 10 Tf 45 279 Td (- PUT /api/admin/products/{id}/status requiere administrador, recibe {"status":"activo"} o) Tj ET
+BT /F1 10 Tf 45 265 Td ({"status":"inactivo"} y devuelve {id,status}. Repetir el mismo estado conserva el resultado) Tj ET
+BT /F1 10 Tf 45 251 Td (sin duplicar la bitácora.) Tj ET
+BT /F1 10 Tf 45 237 Td (- GET /api/products, POST /api/orders y el DELETE /api/products/{id} histórico conservan sus) Tj ET
+BT /F1 10 Tf 45 223 Td (contratos. El checkout vigente comprueba publicación y stock antes de crear un pedido.) Tj ET
+BT /F1 10 Tf 45 202 Td (Producto.Estado_Publicacion indica si un producto se publica. La baja lógica usa inactivo. Un) Tj ET
+BT /F1 10 Tf 45 188 Td (producto publicado con Inventario.Stock_Total = 0 está agotado. El cambio solo actualiza la) Tj ET
+BT /F1 10 Tf 45 174 Td (publicación y agrega una entrada en Bitacora cuando cambia el estado. Los detalles de pedidos) Tj ET
+BT /F1 10 Tf 45 160 Td (y las imágenes siguen vinculados al mismo ID.) Tj ET
+BT /F1 10 Tf 45 139 Td (Archivos modificados en esta etapa: CatalogController.php, laravel/routes/api.php,) Tj ET
+BT /F1 10 Tf 45 125 Td (html/admin.html, js/admin.js y js/api.js. La etapa reutiliza el esquema existente y no) Tj ET
+BT /F1 10 Tf 45 111 Td (requiere migración.) Tj ET
+BT /F1 10 Tf 45 97 Td (css/admin.css también incluye el ajuste de ancho del botón de estado. La verificación local) Tj ET
+BT /F1 10 Tf 45 83 Td (pasó con 14 pruebas; la reactivación aún requiere una prueba específica con datos y una) Tj ET
+BT /F1 10 Tf 45 69 Td (comprobación en navegador. Pagos, perfil y rediseño quedan pendientes.) Tj ET
+BT /F1 9 Tf 45 28 Td (FERREMAX - Guia de codigo | 1/8) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 4783 >>
+stream
+BT /F1 12 Tf 45 790 Td (Validación y cambio de contraseña) Tj ET
+BT /F1 10 Tf 45 761 Td (El registro Laravel requiere 15 caracteres, una mayúscula y un número. El formulario de) Tj ET
+BT /F1 10 Tf 45 747 Td (html/login.html y js/auth.js aplica la misma regla. El inicio de sesión sigue aceptando las) Tj ET
+BT /F1 10 Tf 45 733 Td (contraseñas anteriores.) Tj ET
+BT /F1 10 Tf 45 712 Td (PUT /api/me/password recibe currentPassword y password con el token de la sesión. La cuenta se) Tj ET
+BT /F1 10 Tf 45 698 Td (toma del token. El servidor verifica la clave anterior, almacena el hash nuevo y revoca las) Tj ET
+BT /F1 10 Tf 45 684 Td (otras sesiones. Los errores de validación incluyen fields. La operación no requiere migración.) Tj ET
+BT /F1 10 Tf 45 670 Td (La pantalla Mi perfil permite ejecutar esta operación.) Tj ET
+BT /F1 10 Tf 45 649 Td (Cambios en SessionController.php, laravel/routes/api.php, html/login.html, js/auth.js y) Tj ET
+BT /F1 10 Tf 45 635 Td (laravel/tests/Feature/ApiTest.php. La suite de Laravel comprueba el rechazo de la clave actual) Tj ET
+BT /F1 10 Tf 45 621 Td (incorrecta y verifica el acceso con la clave nueva.) Tj ET
+BT /F1 10 Tf 45 600 Td (Referencia revisada para la futura pasarela: [eventos de transacciones de Wompi) Tj ET
+BT /F1 10 Tf 45 586 Td (Colombia]\(https://docs.wompi.co/docs/colombia/eventos/\). La integración y el simulador todavía) Tj ET
+BT /F1 10 Tf 45 572 Td (no están implementados.) Tj ET
+BT /F1 12 Tf 45 544 Td (Pantalla Mi perfil) Tj ET
+BT /F1 10 Tf 45 515 Td (Desde el menú de cuenta de la tienda, abre **Mi perfil** \(/html/profile.html\). Puedes ver el) Tj ET
+BT /F1 10 Tf 45 501 Td (correo de la cuenta, editar el nombre, cambiar la contraseña y entrar a **Mis pedidos**. El) Tj ET
+BT /F1 10 Tf 45 487 Td (correo se muestra como dato de solo lectura. El nombre se guarda con PUT /api/me y el cuerpo) Tj ET
+BT /F1 10 Tf 45 473 Td ({"name":"Nombre de contacto"}. Laravel toma la identidad del token y solo aplica el nombre.) Tj ET
+BT /F1 10 Tf 45 459 Td (Responde con el objeto user habitual. Devuelve 400 si el nombre está vacío o supera 100) Tj ET
+BT /F1 10 Tf 45 445 Td (caracteres y 401 si falta una sesión válida.) Tj ET
+BT /F1 10 Tf 45 424 Td (Archivos de esta etapa: html/profile.html, css/profile.css, js/profile.js, js/common.js,) Tj ET
+BT /F1 10 Tf 45 410 Td (js/api.js, laravel/routes/api.php, SessionController.php y ApiTest.php. El cambio reutiliza) Tj ET
+BT /F1 10 Tf 45 396 Td (Usuario.Nombre y no requiere migración. Las pruebas comprueban persistencia del nombre,) Tj ET
+BT /F1 10 Tf 45 382 Td (rechazo sin sesión y que los valores de rol y correo enviados a la ruta no modifican la) Tj ET
+BT /F1 10 Tf 45 368 Td (cuenta. Quedan pendientes las pruebas de navegador y la edición de dirección y teléfono.) Tj ET
+BT /F1 12 Tf 45 347 Td (Entrega en Mi perfil) Tj ET
+BT /F1 10 Tf 45 318 Td (La pantalla html/profile.html permite guardar teléfono colombiano, dirección, ciudad, barrio e) Tj ET
+BT /F1 10 Tf 45 304 Td (indicaciones. Los métodos delivery y saveDelivery de SessionController.php atienden GET) Tj ET
+BT /F1 10 Tf 45 290 Td (/api/me/delivery y PUT /api/me/delivery. Ambos identifican al usuario mediante el token.) Tj ET
+BT /F1 10 Tf 45 269 Td (El PUT recibe phone, address, city, neighborhood y reference. Teléfono, dirección y ciudad son) Tj ET
+BT /F1 10 Tf 45 255 Td (obligatorios. Teléfono se normaliza con +57 y se valida para celulares y fijos colombianos en) Tj ET
+BT /F1 10 Tf 45 241 Td (cliente y servidor. El alcance actual de esta pantalla es Colombia; quedan pendientes selector) Tj ET
+BT /F1 10 Tf 45 227 Td (y validación de otros países y la configuración de cobertura comercial.) Tj ET
+BT /F1 10 Tf 45 206 Td (Se reutilizan Usuario.N_Telefono, Cliente y Direccion. Guardar crea una dirección nueva) Tj ET
+BT /F1 10 Tf 45 192 Td (marcada como principal y desmarca las anteriores dentro de una transacción. Las direcciones) Tj ET
+BT /F1 10 Tf 45 178 Td (anteriores permanecen disponibles para los pedidos históricos. No requiere migración. Cambian) Tj ET
+BT /F1 10 Tf 45 164 Td (SessionController.php, laravel/routes/api.php, js/api.js, js/profile.js y html/profile.html.) Tj ET
+BT /F1 12 Tf 45 143 Td (Identidad industrial y movimiento) Tj ET
+BT /F1 10 Tf 45 114 Td (El alcance telefónico acordado es Colombia. Otros países quedan fuera del alcance solicitado.) Tj ET
+BT /F1 10 Tf 45 93 Td (Todas las páginas en html/ cargan css/industrial.css después de sus estilos específicos y) Tj ET
+BT /F1 10 Tf 45 79 Td (js/industrial.js con defer. El CSS define azul industrial, grafito y naranja, tarjetas con) Tj ET
+BT /F1 10 Tf 45 65 Td (profundidad, superficies claras, foco de teclado y ajustes de administración, carrito,) Tj ET
+BT /F1 9 Tf 45 28 Td (FERREMAX - Guia de codigo | 2/8) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 4908 >>
+stream
+BT /F1 10 Tf 45 790 Td (registro y reportes. Se usan las fotografías y fuentes locales existentes. No se copiaron) Tj ET
+BT /F1 10 Tf 45 776 Td (recursos de sitios externos.) Tj ET
+BT /F1 10 Tf 45 755 Td (El hero de inicio utiliza textura metálica mediante gradientes CSS y una iluminación que) Tj ET
+BT /F1 10 Tf 45 741 Td (responde al puntero con requestAnimationFrame bajo demanda. La implementación actual es un) Tj ET
+BT /F1 10 Tf 45 727 Td (efecto CSS y no un shader WebGL. Las tarjetas usan perspectiva CSS en dispositivos con hover.) Tj ET
+BT /F1 10 Tf 45 713 Td (Las entradas de secciones se activan una vez al entrar en pantalla. Se respeta movimiento) Tj ET
+BT /F1 10 Tf 45 699 Td (reducido y se liberan listeners y observadores al salir. El contenido es visible sin) Tj ET
+BT /F1 10 Tf 45 685 Td (JavaScript.) Tj ET
+BT /F1 10 Tf 45 664 Td (La regla [data-spline-slot] prepara dimensiones estables para un futuro recurso, pero no hay) Tj ET
+BT /F1 10 Tf 45 650 Td (escena ni visor Spline insertado. La aceptación visual en navegador, pruebas de móvil y) Tj ET
+BT /F1 10 Tf 45 636 Td (mediciones de rendimiento siguen pendientes. La suite automatizada comprueba sintaxis y) Tj ET
+BT /F1 10 Tf 45 622 Td (regresiones funcionales y no demuestra aceptación visual.) Tj ET
+BT /F1 12 Tf 45 601 Td (Shader WebGL y Spline) Tj ET
+BT /F1 10 Tf 45 572 Td (js/hero-shader.js dibuja iluminación metálica en un canvas decorativo del hero. Usa WebGL) Tj ET
+BT /F1 10 Tf 45 558 Td (nativo, resolución limitada a 1200 píxeles de ancho y densidad máxima 1.25. Suaviza el) Tj ET
+BT /F1 10 Tf 45 544 Td (puntero, pausa al salir de pantalla o esconder la pestaña y respeta movimiento reducido. Si) Tj ET
+BT /F1 10 Tf 45 530 Td (falla la compilación o se pierde el contexto, conserva el fondo CSS. Una detección) Tj ET
+BT /F1 10 Tf 45 516 Td (conservadora de intervalos lentos desactiva el efecto. El objetivo de fluidez aún requiere) Tj ET
+BT /F1 10 Tf 45 502 Td (medición real en dispositivos. Al salir libera buffer, programa, shaders, listeners y) Tj ET
+BT /F1 10 Tf 45 488 Td (observadores.) Tj ET
+BT /F1 10 Tf 45 467 Td (js/spline-scene.js utiliza el contenedor estable de html/home.html. Para mostrar una escena) Tj ET
+BT /F1 10 Tf 45 453 Td (autorizada, configura SPLINE_EMBED_URL en js/config.js con el enlace HTTPS publicado de) Tj ET
+BT /F1 10 Tf 45 439 Td (my.spline.design. El valor vacío mantiene oculto el espacio. La escena se carga al entrar en) Tj ET
+BT /F1 10 Tf 45 425 Td (pantalla y se descarga al salir, ocultar la pestaña o activar movimiento reducido. Su imagen) Tj ET
+BT /F1 10 Tf 45 411 Td (local permanece como alternativa. El iframe decorativo tiene clics, scroll y foco) Tj ET
+BT /F1 10 Tf 45 397 Td (deshabilitados. No se ha suministrado una escena para verificar su contenido o rendimiento.) Tj ET
+BT /F1 10 Tf 45 376 Td (Los estilos están al final de css/industrial.css. La comprobación de sintaxis pasó. Falta la) Tj ET
+BT /F1 10 Tf 45 362 Td (aceptación visual de WebGL y Spline en navegador.) Tj ET
+BT /F1 12 Tf 45 341 Td (Comprobación de navegador del shader) Tj ET
+BT /F1 10 Tf 45 312 Td (Se abrió la tienda con un servidor estático temporal en el puerto 8765. Chromium creó el) Tj ET
+BT /F1 10 Tf 45 298 Td (contexto WebGL, mostró el canvas de 1200 × 500 píxeles y confirmó pointer-events: none. Los) Tj ET
+BT /F1 10 Tf 45 284 Td (controles de anterior, siguiente y enlace del hero permanecieron visibles. No se detectó) Tj ET
+BT /F1 10 Tf 45 270 Td (desbordamiento horizontal en escritorio ni al estrechar la ventana. El navegador limitó el) Tj ET
+BT /F1 10 Tf 45 256 Td (viewport estrecho a 501 píxeles, por lo que la prueba no acredita un dispositivo de 390) Tj ET
+BT /F1 10 Tf 45 242 Td (píxeles. La integración Spline permaneció oculta con la configuración vacía. Esta prueba) Tj ET
+BT /F1 10 Tf 45 228 Td (estática no acredita respuestas de la API. La medición de fps y la escena Spline real siguen) Tj ET
+BT /F1 10 Tf 45 214 Td (pendientes.) Tj ET
+BT /F1 12 Tf 45 193 Td (Refinamiento de controles y tarjetas) Tj ET
+BT /F1 10 Tf 45 164 Td (Aplicadas las skills frontend-design-direction y make-interfaces-feel-better. Se corrigió el) Tj ET
+BT /F1 10 Tf 45 150 Td (buscador compartido con un contenedor único, entrada sin borde duplicado, estado de foco y) Tj ET
+BT /F1 10 Tf 45 136 Td (botón de cierre de 44 píxeles. Escape cierra y devuelve el foco al activador. Se agregaron) Tj ET
+BT /F1 10 Tf 45 122 Td (etiquetas accesibles y aria-expanded.) Tj ET
+BT /F1 10 Tf 45 101 Td (En css/industrial.css se refinaron radios, espaciados, precios, categorías, botones y sombras) Tj ET
+BT /F1 10 Tf 45 87 Td (de tarjetas, y se sustituyó la rotación de hover por elevación discreta. El buscador abre con) Tj ET
+BT /F1 10 Tf 45 73 Td (una transición breve respetando movimiento reducido. Cambió también js/common.js.) Tj ET
+BT /F1 9 Tf 45 28 Td (FERREMAX - Guia de codigo | 3/8) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 5013 >>
+stream
+BT /F1 10 Tf 45 790 Td (Comprobación en Chromium: foco inicial correcto, borde de entrada de 0 píxeles, radio de) Tj ET
+BT /F1 10 Tf 45 776 Td (contenedor de 14 píxeles, cierre con Escape, foco restaurado y ausencia de desbordamiento) Tj ET
+BT /F1 10 Tf 45 762 Td (horizontal en el viewport probado. Las cuatro pruebas de frontend aprobaron. La prueba visual) Tj ET
+BT /F1 10 Tf 45 748 Td (usó un servidor estático y no comprobó respuestas de catálogo del backend.) Tj ET
+BT /F1 12 Tf 45 727 Td (Registro de empresas) Tj ET
+BT /F1 10 Tf 45 698 Td (El formulario de registro incorpora persona natural y empresa. Empresa requiere razón social y) Tj ET
+BT /F1 10 Tf 45 684 Td (NIT con dígito de verificación; admite dirección comercial independiente. El servidor valida) Tj ET
+BT /F1 10 Tf 45 670 Td (el dígito y mantiene siempre el rol cliente. El contrato anterior sin customerType conserva el) Tj ET
+BT /F1 10 Tf 45 656 Td (registro natural.) Tj ET
+BT /F1 10 Tf 45 635 Td (La migración laravel/database/migrations/2026_12_08_000001_create_customer_profiles.php crea) Tj ET
+BT /F1 10 Tf 45 621 Td (Perfil_Cliente con Id_Usuario como clave primaria, Tipo, Razon_Social, NIT y) Tj ET
+BT /F1 10 Tf 45 607 Td (Direccion_Comercial. Las cuentas anteriores se interpretan como personas naturales por) Tj ET
+BT /F1 10 Tf 45 593 Td (ausencia de perfil. Antes de probar registro empresarial en una copia local de MariaDB,) Tj ET
+BT /F1 10 Tf 45 579 Td (configura esa copia en el entorno Laravel y ejecuta desde laravel: php artisan migrate) Tj ET
+BT /F1 10 Tf 45 565 Td (--path=database/migrations/2026_12_08_000001_create_customer_profiles.php. No se ejecutó sobre) Tj ET
+BT /F1 10 Tf 45 551 Td (MariaDB. La reversión automática se bloquea porque perdería perfiles y requiere exportación y) Tj ET
+BT /F1 10 Tf 45 537 Td (una decisión explícita.) Tj ET
+BT /F1 10 Tf 45 516 Td (Cambios en SessionController, js/auth.js, js/api.js, html/login.html, migración y ApiTest. La) Tj ET
+BT /F1 10 Tf 45 502 Td (suite Laravel aplica la migración en SQLite en memoria y pasó con 5 pruebas y 62 aserciones.) Tj ET
+BT /F1 10 Tf 45 488 Td (Incluye NIT inválido, registro empresarial válido y rechazo de escalamiento a administrador.) Tj ET
+BT /F1 10 Tf 45 474 Td (Falta validación en MariaDB y navegador. Teléfono y entrega siguen completándose en Mi Perfil;) Tj ET
+BT /F1 10 Tf 45 460 Td (integrarlos como campos obligatorios de registro queda pendiente. Pagos, reservas y) Tj ET
+BT /F1 10 Tf 45 446 Td (reconciliación continúan pendientes.) Tj ET
+BT /F1 12 Tf 45 425 Td (Pago local simulado inicial) Tj ET
+BT /F1 10 Tf 45 396 Td (Checkout redirige a html/payment.html?order=ID después de crear el pedido. js/payment.js) Tj ET
+BT /F1 10 Tf 45 382 Td (consulta GET /api/orders/{id}/payment, que exige que la sesión sea dueña del pedido. La) Tj ET
+BT /F1 10 Tf 45 368 Td (pantalla muestra el total almacenado en servidor y enlaza Mis pedidos.) Tj ET
+BT /F1 10 Tf 45 347 Td (POST /api/orders/{id}/payment/simulate acepta outcome pending, approved o declined. Solo opera) Tj ET
+BT /F1 10 Tf 45 333 Td (con APP_ENV local o testing y FERREMAX_TRIAL_PAYMENTS=true. La variable se declara desactivada) Tj ET
+BT /F1 10 Tf 45 319 Td (en laravel/.env.example. No se cambió el entorno local. La confirmación serializa con el) Tj ET
+BT /F1 10 Tf 45 305 Td (bloqueo existente de ferretería, registra venta y pago simulado y escribe historial y) Tj ET
+BT /F1 10 Tf 45 291 Td (bitácora. Repetir aprobación sobre pagado devuelve pagado. Los resultados rechazado y) Tj ET
+BT /F1 10 Tf 45 277 Td (pendiente permiten reintentar el mismo pedido.) Tj ET
+BT /F1 10 Tf 45 256 Td (Esta implementación inicial conserva el descuento de stock del checkout histórico. Aún no) Tj ET
+BT /F1 10 Tf 45 242 Td (incluye reservas con vencimiento, registro persistente de intentos rechazados, webhook Wompi,) Tj ET
+BT /F1 10 Tf 45 228 Td (reconciliación, idempotencia de creación del pedido ni bandeja de notificaciones. Esas) Tj ET
+BT /F1 10 Tf 45 214 Td (funciones siguen pendientes y esta pantalla no constituye la pasarela completa solicitada.) Tj ET
+BT /F1 10 Tf 45 200 Td (Falta una prueba integrada de pagos sobre una base exclusiva de pruebas.) Tj ET
+BT /F1 10 Tf 45 179 Td (Archivos: TrialPaymentController.php, laravel/routes/api.php, laravel/config/ferremax.php,) Tj ET
+BT /F1 10 Tf 45 165 Td (laravel/.env.example, js/cart.js, html/payment.html y js/payment.js.) Tj ET
+BT /F1 12 Tf 45 144 Td (Seguimiento de checkout e intentos) Tj ET
+BT /F1 10 Tf 45 115 Td (La migración incremental 2026_12_08_000002_checkout_tracking.php agrega Checkout_Web e) Tj ET
+BT /F1 10 Tf 45 101 Td (Intento_Pago. Aplicar primero la migración de perfiles y después esta migración en una copia) Tj ET
+BT /F1 10 Tf 45 87 Td (local de pruebas, desde laravel con php artisan migrate. No se aplicó a MariaDB. La nueva) Tj ET
+BT /F1 10 Tf 45 73 Td (versión del carrito requiere esta migración antes de utilizar el checkout.) Tj ET
+BT /F1 9 Tf 45 28 Td (FERREMAX - Guia de codigo | 4/8) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 5104 >>
+stream
+BT /F1 10 Tf 45 790 Td (El carrito genera requestId UUID y lo mantiene en sessionStorage ante fallos. El servidor) Tj ET
+BT /F1 10 Tf 45 776 Td (registra la solicitud y una huella de cantidades y entrega bajo el bloqueo de ferretería.) Tj ET
+BT /F1 10 Tf 45 762 Td (Repetir el UUID con el mismo contenido devuelve el pedido original. Otro contenido devuelve) Tj ET
+BT /F1 10 Tf 45 748 Td (409. Clientes anteriores sin requestId conservan el flujo histórico sin esta garantía.) Tj ET
+BT /F1 10 Tf 45 727 Td (Checkout_Web registra vencimiento UTC a los 20 minutos. Se conserva el mecanismo histórico de) Tj ET
+BT /F1 10 Tf 45 713 Td (stock disponible, que disminuye al crear el pedido y se libera al vencer. La confirmación no) Tj ET
+BT /F1 10 Tf 45 699 Td (vuelve a descontar. El comando php artisan ferremax:expire-reservations libera pedidos) Tj ET
+BT /F1 10 Tf 45 685 Td (pendientes vencidos, registra movimiento e historial y marca cancelado. Debe ejecutarse) Tj ET
+BT /F1 10 Tf 45 671 Td (periódicamente por el operador del entorno de pruebas. La simulación también lo ejecuta antes) Tj ET
+BT /F1 10 Tf 45 657 Td (de aprobar y rechaza pedidos cancelados. No existe aún scheduler configurado.) Tj ET
+BT /F1 10 Tf 45 636 Td (Los intentos simulados se guardan en Intento_Pago con UUID para deduplicar reintentos. El) Tj ET
+BT /F1 10 Tf 45 622 Td (navegador conserva el UUID del intento ante un error de red y crea otro después de una) Tj ET
+BT /F1 10 Tf 45 608 Td (respuesta. Los rechazos permiten un nuevo intento sobre el mismo pedido. El estado persistente) Tj ET
+BT /F1 10 Tf 45 594 Td (de pago está en Intento_Pago, separado de Pedido.Estado.) Tj ET
+BT /F1 10 Tf 45 573 Td (Limitaciones pendientes: integración Wompi y eventos auténticos, incidencia de pago tardío) Tj ET
+BT /F1 10 Tf 45 559 Td (real, bandeja persistente de notificaciones y reintentos de entrega, unidad histórica de) Tj ET
+BT /F1 10 Tf 45 545 Td (venta, cobertura configurable, teléfono y dirección obligatorios en registro y pruebas) Tj ET
+BT /F1 10 Tf 45 531 Td (completas de concurrencia sobre MariaDB. Las pruebas existentes verifican regresiones) Tj ET
+BT /F1 10 Tf 45 517 Td (generales y creación de las tablas en SQLite, pero todavía no acreditan el ciclo completo de) Tj ET
+BT /F1 10 Tf 45 503 Td (reservas y pagos.) Tj ET
+BT /F1 12 Tf 45 482 Td (Pruebas específicas de checkout y reservas) Tj ET
+BT /F1 10 Tf 45 453 Td (ApiTest incorpora un recorrido completo en SQLite aislado que verifica total recalculado) Tj ET
+BT /F1 10 Tf 45 439 Td (frente a un importe falso del navegador, repetición de requestId sin duplicar pedido, rechazo) Tj ET
+BT /F1 10 Tf 45 425 Td (al reutilizarlo con otra dirección, rechazo persistente de pago, deduplicación de intentos,) Tj ET
+BT /F1 10 Tf 45 411 Td (aprobación repetida sin duplicar venta ni stock, vencimiento y liberación una sola vez,) Tj ET
+BT /F1 10 Tf 45 397 Td (rechazo de aprobación vencida, bloqueo de producto inactivo y conservación del nombre) Tj ET
+BT /F1 10 Tf 45 383 Td (histórico tras editar el producto. Resultado: 6 pruebas Laravel y 86 aserciones aprobadas.) Tj ET
+BT /F1 10 Tf 45 362 Td (OrderAdminController también rechaza la confirmación administrativa de un pedido con) Tj ET
+BT /F1 10 Tf 45 348 Td (Checkout_Web vencido o liberado. La cancelación repetida ya retorna antes de reponer stock y) Tj ET
+BT /F1 10 Tf 45 334 Td (el proceso de vencimiento solo selecciona pedidos pendientes.) Tj ET
+BT /F1 10 Tf 45 313 Td (Los pendientes de integración Wompi, notificaciones, registro completo y verificación real de) Tj ET
+BT /F1 10 Tf 45 299 Td (concurrencia MariaDB siguen abiertos. La aprobación de estas pruebas no acredita esos) Tj ET
+BT /F1 10 Tf 45 285 Td (pendientes.) Tj ET
+BT /F1 12 Tf 45 264 Td (Registro con entrega) Tj ET
+BT /F1 10 Tf 45 235 Td (El formulario de registro exige teléfono colombiano, dirección y ciudad. El contrato JSON) Tj ET
+BT /F1 10 Tf 45 221 Td (incorpora delivery: {phone,address,city}, validado en SessionController y guardado dentro de) Tj ET
+BT /F1 10 Tf 45 207 Td (la misma transacción de creación de cuenta. El teléfono se normaliza a +57; la dirección se) Tj ET
+BT /F1 10 Tf 45 193 Td (crea como principal sin reutilizar una dirección histórica. Los consumidores anteriores que) Tj ET
+BT /F1 10 Tf 45 179 Td (omiten delivery conservan compatibilidad. La API devuelve fields para los errores de entrega y) Tj ET
+BT /F1 10 Tf 45 165 Td (el formulario los presenta junto a cada campo conservando los valores. La prueba empresarial) Tj ET
+BT /F1 10 Tf 45 151 Td (verifica persistencia del teléfono y la dirección. Se reutiliza el esquema existente.) Tj ET
+BT /F1 10 Tf 45 130 Td (Cambian html/login.html, js/auth.js, js/api.js, SessionController.php y ApiTest.php. La) Tj ET
+BT /F1 10 Tf 45 116 Td (validación de cobertura comercial configurable continúa pendiente.) Tj ET
+BT /F1 12 Tf 45 95 Td (Avisos administrativos de pagos simulados) Tj ET
+BT /F1 10 Tf 45 66 Td (La migración 2026_12_08_000003_order_notifications.php crea Aviso_Pedido, con un aviso por) Tj ET
+BT /F1 9 Tf 45 28 Td (FERREMAX - Guia de codigo | 5/8) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 15 0 R >>
+endobj
+15 0 obj
+<< /Length 5067 >>
+stream
+BT /F1 10 Tf 45 790 Td (pedido, fecha de creación, fecha de lectura y administrador lector. Aplicar junto con las) Tj ET
+BT /F1 10 Tf 45 776 Td (migraciones anteriores en la copia local de pruebas. No se aplicó en MariaDB.) Tj ET
+BT /F1 10 Tf 45 755 Td (La aprobación simulada registra el aviso dentro de su transacción de base de datos. Repetir) Tj ET
+BT /F1 10 Tf 45 741 Td (aprobación conserva un solo aviso. El panel consulta GET /api/admin/notifications y permite) Tj ET
+BT /F1 10 Tf 45 727 Td (PUT /api/admin/notifications/{id}/read; ambos requieren administrador. Actualizar avisos) Tj ET
+BT /F1 10 Tf 45 713 Td (permite reintentar fallos de lectura sin cambiar el pago. No se envían correos ni mensajes) Tj ET
+BT /F1 10 Tf 45 699 Td (externos.) Tj ET
+BT /F1 10 Tf 45 678 Td (La bandeja aparece en el dashboard. Cambian html/admin.html, js/admin.js y css/industrial.css.) Tj ET
+BT /F1 10 Tf 45 664 Td (El backend está en OrderNotificationController.php y TrialPaymentController.php. La prueba de) Tj ET
+BT /F1 10 Tf 45 650 Td (checkout verifica un solo aviso tras aprobaciones repetidas y rechazo al consultar la bandeja) Tj ET
+BT /F1 10 Tf 45 636 Td (como cliente. El registro de avisos es atómico con el pago simulado; no existe todavía entrega) Tj ET
+BT /F1 10 Tf 45 622 Td (externa desacoplada ni un worker de notificaciones.) Tj ET
+BT /F1 12 Tf 45 601 Td (Wompi Sandbox) Tj ET
+BT /F1 10 Tf 45 572 Td (Integración en laravel/app/Http/Controllers/WompiController.php, rutas en api.php y) Tj ET
+BT /F1 10 Tf 45 558 Td (console.php, botón en html/payment.html y js/payment.js, configuración en) Tj ET
+BT /F1 10 Tf 45 544 Td (laravel/config/ferremax.php. No requiere tablas adicionales a las tres migraciones previas.) Tj ET
+BT /F1 10 Tf 45 530 Td (Sigue desactivada por defecto.) Tj ET
+BT /F1 10 Tf 45 509 Td (Configura en el .env del backend las variables de laravel/.env.example:) Tj ET
+BT /F1 10 Tf 45 495 Td (WOMPI_SANDBOX_ENABLED=true, WOMPI_PUBLIC_KEY con prefijo pub_test_, WOMPI_PRIVATE_KEY con) Tj ET
+BT /F1 10 Tf 45 481 Td (prefijo prv_test_, WOMPI_INTEGRITY_SECRET y WOMPI_EVENTS_SECRET de Sandbox. No publiques esos) Tj ET
+BT /F1 10 Tf 45 467 Td (secretos ni los añadas a js/config.js. El código rechaza llaves productivas.) Tj ET
+BT /F1 10 Tf 45 446 Td (POST /api/orders/{id}/payment/wompi requiere token del propietario y reserva vigente. Calcula) Tj ET
+BT /F1 10 Tf 45 432 Td (centavos desde el decimal almacenado sin multiplicación flotante, crea referencia UUID por) Tj ET
+BT /F1 10 Tf 45 418 Td (intento, reutiliza el pendiente y firma referencia+importe+COP+secreto. Devuelve un enlace de) Tj ET
+BT /F1 10 Tf 45 404 Td (checkout alojado. Wompi recoge los datos de prueba. La vuelta del navegador nunca confirma el) Tj ET
+BT /F1 10 Tf 45 390 Td (pedido.) Tj ET
+BT /F1 10 Tf 45 369 Td (Configura en el dashboard Sandbox la URL HTTPS de pruebas /api/payments/wompi/events. Ese POST) Tj ET
+BT /F1 10 Tf 45 355 Td (recibe eventos sin sesión, exige environment=test y transaction.updated y valida SHA256 usando) Tj ET
+BT /F1 10 Tf 45 341 Td (properties, timestamp y secreto de eventos. Después consulta GET) Tj ET
+BT /F1 10 Tf 45 327 Td (https://sandbox.wompi.co/v1/transactions/{id} con llave privada desde servidor. Revalida) Tj ET
+BT /F1 10 Tf 45 313 Td (referencia persistida, moneda COP e importe exacto. La aprobación confirma venta, pago,) Tj ET
+BT /F1 10 Tf 45 299 Td (historial, envío y aviso bajo el bloqueo de inventario existente y sin segundo descuento.) Tj ET
+BT /F1 10 Tf 45 285 Td (Eventos repetidos conservan una sola confirmación. Un pago aprobado con reserva vencida o) Tj ET
+BT /F1 10 Tf 45 271 Td (estado incompatible queda registrado como incidencia y en bitácora para revisión manual sin) Tj ET
+BT /F1 10 Tf 45 257 Td (prometer despacho.) Tj ET
+BT /F1 10 Tf 45 236 Td (Para reconciliar una transacción conocida ejecuta desde laravel: php artisan) Tj ET
+BT /F1 10 Tf 45 222 Td (ferremax:reconcile-wompi ID_TRANSACCION. Usa la misma validación. La tarea no descubre) Tj ET
+BT /F1 10 Tf 45 208 Td (transacciones cuyos IDs nunca hayan llegado; queda pendiente una automatización periódica de) Tj ET
+BT /F1 10 Tf 45 194 Td (IDs pendientes y una pantalla de incidencias. No se implementan reembolsos automáticos.) Tj ET
+BT /F1 10 Tf 45 173 Td (Pruebas locales con Http::fake verifican enlace y firma, rechazo de firma inválida y) Tj ET
+BT /F1 10 Tf 45 159 Td (procesamiento de evento firmado con consulta autenticada simulada. La prueba real del checkout) Tj ET
+BT /F1 10 Tf 45 145 Td (y del webhook requiere credenciales y endpoint HTTPS autorizado. No se modificó ningún) Tj ET
+BT /F1 10 Tf 45 131 Td (servicio externo.) Tj ET
+BT /F1 10 Tf 45 110 Td (Documentación oficial consultada el 8 de diciembre de 2026:) Tj ET
+BT /F1 10 Tf 45 96 Td (- https://docs.wompi.co/docs/colombia/widget-checkout-web/) Tj ET
+BT /F1 10 Tf 45 82 Td (- https://docs.wompi.co/docs/colombia/eventos/) Tj ET
+BT /F1 10 Tf 45 68 Td (- https://docs.wompi.co/docs/colombia/transacciones/) Tj ET
+BT /F1 9 Tf 45 28 Td (FERREMAX - Guia de codigo | 6/8) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 17 0 R >>
+endobj
+17 0 obj
+<< /Length 4956 >>
+stream
+BT /F1 10 Tf 45 790 Td (- https://docs.wompi.co/docs/colombia/ambientes-y-llaves/) Tj ET
+BT /F1 12 Tf 45 769 Td (Cierre de integración y operación de pruebas) Tj ET
+BT /F1 10 Tf 45 740 Td (La cuarta migración 2026_12_08_000004_payment_transaction.php conserva el identificador único) Tj ET
+BT /F1 10 Tf 45 726 Td (de transacción en Intento_Pago. Aplicar las cuatro migraciones en orden sobre una copia local) Tj ET
+BT /F1 10 Tf 45 712 Td (mediante php artisan migrate. Los down de estas migraciones rechazan pérdida automática de) Tj ET
+BT /F1 10 Tf 45 698 Td (datos.) Tj ET
+BT /F1 10 Tf 45 677 Td (Variables nuevas:) Tj ET
+BT /F1 10 Tf 45 663 Td (- FERREMAX_DELIVERY_CITIES: ciudades separadas por coma. Vacío conserva el comportamiento) Tj ET
+BT /F1 10 Tf 45 649 Td (histórico sin restricción. El checkout valida la lista sin distinguir mayúsculas. Configurar) Tj ET
+BT /F1 10 Tf 45 635 Td (según cobertura real.) Tj ET
+BT /F1 10 Tf 45 621 Td (- WOMPI_RETURN_URL: URL HTTPS de html/payment.html en el entorno de pruebas. El servidor añade) Tj ET
+BT /F1 10 Tf 45 607 Td (order y Wompi añade el ID de transacción. La pantalla solicita verificación autenticada al) Tj ET
+BT /F1 10 Tf 45 593 Td (backend antes de consultar el pedido.) Tj ET
+BT /F1 10 Tf 45 572 Td (POST /api/orders/{id}/payment/refresh exige token del dueño, consulta Wompi con llave privada) Tj ET
+BT /F1 10 Tf 45 558 Td (y comprueba que la referencia consultada pertenezca al pedido antes de reconciliar. Una) Tj ET
+BT /F1 10 Tf 45 544 Td (redirección manipulada no confirma pagos.) Tj ET
+BT /F1 10 Tf 45 523 Td (El scheduler de Laravel declara liberación de reservas cada minuto y reconciliación de) Tj ET
+BT /F1 10 Tf 45 509 Td (transacciones conocidas pendientes cada cinco minutos, con exclusión de ejecuciones) Tj ET
+BT /F1 10 Tf 45 495 Td (superpuestas. Para ejecutarlo en desarrollo usa php artisan schedule:work. Para producción, su) Tj ET
+BT /F1 10 Tf 45 481 Td (configuración queda a cargo del despliegue autorizado. El comando manual php artisan) Tj ET
+BT /F1 10 Tf 45 467 Td (ferremax:reconcile-pending reintenta transacciones conocidas e informa fallos sin abortar el) Tj ET
+BT /F1 10 Tf 45 453 Td (resto. Cuando ningún evento ni retorno ha informado un ID, el operador debe obtenerlo desde) Tj ET
+BT /F1 10 Tf 45 439 Td (Wompi y utilizar el comando de reconciliación por ID.) Tj ET
+BT /F1 10 Tf 45 418 Td (Administración admite preparacion entre pagado y enviado. Los estados históricos mantienen sus) Tj ET
+BT /F1 10 Tf 45 404 Td (transiciones existentes. Los reportes incluyen preparación dentro de ventas pagadas. GET) Tj ET
+BT /F1 10 Tf 45 390 Td (/api/admin/payments/incidents requiere administrador y presenta hasta 100 pagos en incidencia.) Tj ET
+BT /F1 10 Tf 45 376 Td (El dashboard los muestra con el pedido y la referencia de transacción para revisión humana. No) Tj ET
+BT /F1 10 Tf 45 362 Td (hay devolución automática.) Tj ET
+BT /F1 12 Tf 45 341 Td (Dependencias externas y aceptación pendiente) Tj ET
+BT /F1 10 Tf 45 312 Td (El trabajo local no habilitó pagos ni cambió el .env existente. Para aceptación completa) Tj ET
+BT /F1 10 Tf 45 298 Td (faltan aplicar migraciones en una copia MariaDB autorizada, aportar llaves de prueba,) Tj ET
+BT /F1 10 Tf 45 284 Td (configurar webhook HTTPS y probar el checkout alojado con datos Sandbox oficiales. La) Tj ET
+BT /F1 10 Tf 45 270 Td (concurrencia entre procesos debe verificarse con MariaDB; SQLite no acredita los bloqueos de) Tj ET
+BT /F1 10 Tf 45 256 Td (ese motor. La escena Spline necesita una URL suministrada. No se ha medido FPS en dispositivos) Tj ET
+BT /F1 10 Tf 45 242 Td (reales.) Tj ET
+BT /F1 10 Tf 45 221 Td (La bandeja usa persistencia transaccional en la base y reintento de consulta en el panel, sin) Tj ET
+BT /F1 10 Tf 45 207 Td (envío externo de correo o SMS. La cobertura es por ciudad configurable. Los consumidores) Tj ET
+BT /F1 10 Tf 45 193 Td (históricos sin delivery o requestId conservan contratos anteriores. La pasarela requiere) Tj ET
+BT /F1 10 Tf 45 179 Td (checkout con requestId para garantizar reserva vigente.) Tj ET
+BT /F1 12 Tf 45 158 Td (Medición del shader — 8 diciembre 2026) Tj ET
+BT /F1 10 Tf 45 129 Td (Se midieron llamadas reales a drawArrays en Chromium con viewport solicitado de 1440×900 y CPU) Tj ET
+BT /F1 10 Tf 45 115 Td (sin ralentización. La preferencia de movimiento reducido estaba activa originalmente: se) Tj ET
+BT /F1 10 Tf 45 101 Td (confirmó cero dibujos. Para medir se anuló temporalmente esa preferencia exclusivamente en la) Tj ET
+BT /F1 10 Tf 45 87 Td (página de pruebas y se hizo visible el canvas. En una ventana de 2.5 segundos se observaron) Tj ET
+BT /F1 10 Tf 45 73 Td (151 dibujos, aproximadamente 60.3 por segundo, con resolución interna 1200×412 y tamaño) Tj ET
+BT /F1 10 Tf 45 59 Td (visible aproximado 1425×490. Esto mide frecuencia de envío de dibujo, no tiempos de GPU ni una) Tj ET
+BT /F1 9 Tf 45 28 Td (FERREMAX - Guia de codigo | 7/8) Tj ET
+endstream
+endobj
+18 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 19 0 R >>
+endobj
+19 0 obj
+<< /Length 3228 >>
+stream
+BT /F1 10 Tf 45 790 Td (garantía de 60 fps en otros dispositivos.) Tj ET
+BT /F1 10 Tf 45 769 Td (En emulación móvil solicitada 390×844, DPR 2 y CPU 4×, se observaron solo 3 dibujos en 2.56) Tj ET
+BT /F1 10 Tf 45 755 Td (segundos. El viewport efectivo era 473×1023. El resultado no acredita rendimiento móvil y) Tj ET
+BT /F1 10 Tf 45 741 Td (requiere probar hardware real. Se redujo el umbral de intervalos lentos de 90 a 20 en hero-) Tj ET
+BT /F1 10 Tf 45 727 Td (shader.js para abandonar antes el efecto en entornos lentos. La alternativa CSS permanece) Tj ET
+BT /F1 10 Tf 45 713 Td (disponible.) Tj ET
+BT /F1 10 Tf 45 692 Td (La integración Spline está preparada, pero continúa sin escena suministrada. No se inventó un) Tj ET
+BT /F1 10 Tf 45 678 Td (enlace ni se cargó un recurso externo ajeno. Se requiere una URL HTTPS publicada de) Tj ET
+BT /F1 10 Tf 45 664 Td (my.spline.design para medir la escena y verificarla junto al shader. La aprobación del) Tj ET
+BT /F1 10 Tf 45 650 Td (rendimiento conjunto queda pendiente hasta disponer del recurso.) Tj ET
+BT /F1 12 Tf 45 629 Td (Mi Perfil empresarial y acabado visual) Tj ET
+BT /F1 10 Tf 45 600 Td (GET /api/me/business devuelve customerType, companyName, nit y businessAddress del usuario) Tj ET
+BT /F1 10 Tf 45 586 Td (autenticado. PUT en la misma ruta valida tipo, razon social y NIT con digito verificador y) Tj ET
+BT /F1 10 Tf 45 572 Td (actualiza solo Perfil_Cliente del usuario del token. Se comparte el validador con registro.) Tj ET
+BT /F1 10 Tf 45 558 Td (Id_Usuario y role enviados por el cliente se ignoran. Las direcciones de entrega y pedidos) Tj ET
+BT /F1 10 Tf 45 544 Td (siguen independientes. El usuario puede cambiar a persona natural, lo que limpia los datos) Tj ET
+BT /F1 10 Tf 45 530 Td (empresariales del perfil actual.) Tj ET
+BT /F1 10 Tf 45 509 Td (El formulario está en html/profile.html y js/profile.js. Campos de empresa se muestran y) Tj ET
+BT /F1 10 Tf 45 495 Td (exigen solo al elegir empresa. css/profile.css incorpora una cabecera de iluminación difusa,) Tj ET
+BT /F1 10 Tf 45 481 Td (textura geométrica, tarjetas y layout a dos columnas, con alternativa responsiva y preferencia) Tj ET
+BT /F1 10 Tf 45 467 Td (de movimiento reducido. Se consultó https://shadergradient.co/ y su repositorio) Tj ET
+BT /F1 10 Tf 45 453 Td (https://github.com/ruucm/shadergradient como referencia visual de gradientes. La decoración) Tj ET
+BT /F1 10 Tf 45 439 Td (implementada es CSS propio; no se incorporó la biblioteca React de ShaderGradient ni se) Tj ET
+BT /F1 10 Tf 45 425 Td (presenta como un recurso suyo. El proyecto conserva JavaScript nativo.) Tj ET
+BT /F1 10 Tf 45 404 Td (La suite completa pasó: 16 pruebas totales, Laravel 6 pruebas y 107 aserciones. Incluye) Tj ET
+BT /F1 10 Tf 45 390 Td (consulta de perfil natural, rechazo de NIT inválido, persistencia de empresa, imposibilidad de) Tj ET
+BT /F1 10 Tf 45 376 Td (escoger otra identidad y conservación del rol cliente, más rechazo sin sesión. La revisión de) Tj ET
+BT /F1 10 Tf 45 362 Td (navegador utilizó respuestas de API simuladas para comprobar la interfaz; no constituye una) Tj ET
+BT /F1 10 Tf 45 348 Td (prueba MariaDB.) Tj ET
+BT /F1 9 Tf 45 28 Td (FERREMAX - Guia de codigo | 8/8) Tj ET
+endstream
+endobj
+xref
+0 20
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000168 00000 n 
+0000000265 00000 n 
+0000000391 00000 n 
+0000004827 00000 n 
+0000004953 00000 n 
+0000009788 00000 n 
+0000009914 00000 n 
+0000014874 00000 n 
+0000015002 00000 n 
+0000020068 00000 n 
+0000020196 00000 n 
+0000025353 00000 n 
+0000025481 00000 n 
+0000030601 00000 n 
+0000030729 00000 n 
+0000035738 00000 n 
+0000035866 00000 n 
+trailer
+<< /Size 20 /Root 1 0 R >>
+startxref
+39147
+%%EOF

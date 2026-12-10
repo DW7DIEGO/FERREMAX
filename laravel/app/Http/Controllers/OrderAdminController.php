@@ -19,6 +19,7 @@ final class OrderAdminController
         $orders = $this->orders()->orderByDesc('p.Id_Pedido')->select(
             'p.Id_Pedido as id', 'p.Fecha as date', 'p.Total as total', 'p.Estado as status', 'u.Nombre as customer', 'u.Correo as email'
         )->selectRaw('(SELECT COALESCE(SUM(Cantidad),0) FROM Detalle_Pedido WHERE Id_Pedido=p.Id_Pedido) as units')->get();
+
         return response()->json(['orders' => $orders]);
     }
 
@@ -38,6 +39,7 @@ final class OrderAdminController
             ->selectRaw('COALESCE(d.Nombre_Producto,p.Nombre) as nombre')->get();
         $history = DB::table('Historial_Pedido')->where('Id_Pedido', $id)->orderBy('Id_Historial')
             ->get(['Estado_Anterior as anterior', 'Estado_Nuevo as nuevo', 'Fecha_Cambio as fecha', 'Motivo as motivo']);
+
         return response()->json(compact('order', 'items', 'history'));
     }
 
@@ -45,7 +47,7 @@ final class OrderAdminController
     {
         $uid = SessionController::user($request, true)->Id_Usuario;
         $status = $request->input('status');
-        $transitions = ['pendiente' => ['pagado', 'cancelado'], 'pagado' => ['enviado', 'cancelado'],
+        $transitions = ['pendiente' => ['pagado', 'cancelado'], 'pagado' => ['preparacion', 'enviado', 'cancelado'], 'preparacion' => ['enviado', 'cancelado'],
             'enviado' => ['entregado', 'cancelado'], 'entregado' => ['cancelado'], 'cancelado' => []];
         abort_unless(is_string($status) && isset($transitions[$status]), 400, 'Estado inválido');
         DB::transaction(function () use ($id, $status, $uid, $transitions) {
@@ -57,6 +59,8 @@ final class OrderAdminController
             }
             abort_unless(in_array($status, $transitions[$order->Estado] ?? [], true), 409, 'Cambio de estado no permitido');
             if ($status === 'pagado') {
+                $tracking = DB::table('Checkout_Web')->where('Id_Pedido', $id)->first();
+                abort_if($tracking && ($tracking->Liberado || $tracking->Expira_En <= now('UTC')->format('Y-m-d H:i:s')), 409, 'Reserva vencida. Libera la reserva y crea un nuevo pedido.');
                 CheckoutController::sale($id, $uid, $order->Total);
             }
             if ($status === 'cancelado') {
@@ -75,6 +79,7 @@ final class OrderAdminController
                 'Estado_Nuevo' => $status, 'Motivo' => 'Cambio administrativo']);
             StoreAdminController::audit($uid, 'Pedido #'.$id.': '.$status, 'Pedido', $id);
         }, 3);
+
         return response()->json(['order' => ['id' => $id, 'status' => $status]]);
     }
 
@@ -85,10 +90,11 @@ final class OrderAdminController
         $day = now('America/Bogota')->toImmutable()->startOfDay();
         $products = DB::table('Producto as p')->where('p.Estado_Publicacion', 'activo');
         $orders = DB::table('Pedido');
+
         return response()->json(['stats' => [
             'todaySales' => (float) (clone $sales)->where('Fecha_Venta', '>=', $day->utc()->toDateTimeString())
                 ->where('Fecha_Venta', '<', $day->addDay()->utc()->toDateTimeString())->sum('Total'),
-            'activeOrders' => (clone $orders)->whereIn('Estado', ['pendiente', 'pagado', 'enviado'])->count(),
+            'activeOrders' => (clone $orders)->whereIn('Estado', ['pendiente', 'pagado', 'preparacion', 'enviado'])->count(),
             'sales' => (float) $sales->sum('Total'),
             'orders' => $orders->count(),
             'pendingOrders' => (clone $orders)->where('Estado', 'pendiente')->count(),

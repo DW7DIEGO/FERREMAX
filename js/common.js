@@ -33,7 +33,7 @@ function loadHeader() {
             </nav>
             
             <div class="header-actions">
-                <a href="#" class="header-icon" id="search-icon" aria-label="Buscar en el catálogo">
+                <a href="#" class="header-icon" id="search-icon" aria-expanded="false" aria-controls="search-overlay" aria-label="Buscar en el catálogo">
                     <i class="fas fa-search"></i>${storefront ? '<span>Buscar herramientas</span>' : ''}
                 </a>
                 <div class="account-menu" id="account-menu"></div>
@@ -47,8 +47,8 @@ function loadHeader() {
         <div class="search-overlay" id="search-overlay" style="display: none;">
             <div class="container">
                 <div class="search-container">
-                    <input type="text" placeholder="Buscar productos..." class="search-input">
-                    <button class="search-close" id="search-close">
+                    <input type="search" aria-label="Buscar productos en el cat?logo" placeholder="?Qu? necesitas para tu proyecto?" class="search-input">
+                    <button class="search-close" id="search-close" type="button" aria-label="Cerrar b?squeda">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
@@ -81,11 +81,14 @@ function loadHeader() {
         searchIcon.addEventListener('click', function(e) {
             e.preventDefault();
             searchOverlay.style.display = 'block';
+            searchIcon.setAttribute('aria-expanded', 'true');
             document.querySelector('.search-input').focus();
         });
 
         searchClose.addEventListener('click', function() {
             searchOverlay.style.display = 'none';
+            searchIcon.setAttribute('aria-expanded', 'false');
+            searchIcon.focus();
         });
 
         const searchInput = document.querySelector('.search-input');
@@ -93,7 +96,7 @@ function loadHeader() {
             if (e.key === 'Enter' && this.value.trim()) {
                 window.location.href = 'products.html?search=' + encodeURIComponent(this.value.trim());
             }
-            if (e.key === 'Escape') searchOverlay.style.display = 'none';
+            if (e.key === 'Escape') searchClose.click();
         });
     }
 }
@@ -130,6 +133,7 @@ function renderAccountMenu(user) {
             </div>
             ${user ? `
                 <nav class="account-links" aria-label="Opciones de mi cuenta">
+                    <a href="profile.html"><i class="fas fa-user" aria-hidden="true"></i><span>Mi perfil<small>Datos de cuenta y contraseña</small></span><span aria-hidden="true">›</span></a>
                     <a href="my-orders.html"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span>Mis pedidos<small>Consulta tus compras y su estado</small></span><span aria-hidden="true">›</span></a>
                     <a href="cart.html"><i class="fas fa-shopping-cart" aria-hidden="true"></i><span>Mi carrito<small>Continúa con tu compra</small></span><span aria-hidden="true">›</span></a>
                     ${user.isAdmin ? '<a href="admin.html"><i class="fas fa-tachometer-alt" aria-hidden="true"></i><span>Administración<small>Gestiona tu ferretería</small></span><span aria-hidden="true">›</span></a>' : ''}

@@ -1,5 +1,11 @@
 # FerreMax
 
+Actualizaci?n del 9 de diciembre de 2026: perfiles, pagos Sandbox, reservas, notificaciones y cambios visuales. Consulta la [gu?a de actualizaci?n](docs/ACTUALIZACION_2026-12-09.md). Las referencias hist?ricas a la ausencia de pasarela corresponden a entregas anteriores.
+
+## Verificación automatizada
+
+Ejecuta `npm.cmd run verify` desde la raíz en Windows para comprobar sintaxis, formato PHP y las pruebas de frontend, Python y Laravel. Consulta la [guía del segundo cambio](docs/SEGUNDO_CAMBIO_VERIFICACION.md) para ver los archivos modificados, requisitos, resultados y verificaciones pendientes.
+
 [Guía de funcionamiento](html/guia-funcionamiento.html) para iniciar el sistema, registrar pedidos y usar el panel de administración. Puedes abrir el archivo directamente en el navegador.
 
 La web usa la base MariaDB `ferremax` de XAMPP para el catálogo, el inventario, las cuentas, el carrito, los pedidos y las ventas.

@@ -5,7 +5,14 @@
   "description": "FerreMax - sistema web de ferreterÃ­a (frontend estÃ¡tico + API)",
   "scripts": {
     "dev": "vite",
-    "api": "python server/app.py"
+    "api": "python server/app.py",
+    "check:syntax": "node scripts/check-syntax.cjs",
+    "test:frontend": "node --test server/test_frontend.cjs",
+    "test:python": "python -B -m unittest discover -s server -p test_*.py -v",
+    "test:laravel": "php laravel/vendor/phpunit/phpunit/phpunit --configuration laravel/phpunit.xml",
+    "lint:php": "cd laravel && php vendor/laravel/pint/builds/pint --test",
+    "test": "npm run test:frontend && npm run test:python && npm run test:laravel",
+    "verify": "npm run check:syntax && npm run lint:php && npm test"
   },
   "devDependencies": {
     "vite": "^5.4.2"

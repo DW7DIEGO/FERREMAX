@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/auth.css">
     <link rel="stylesheet" href="../css/icons.css">
+    <link rel="stylesheet" href="../css/industrial.css">
+    <script defer src="../js/industrial.js"></script>
 </head>
 <body>
     <header id="header">
@@ -46,6 +48,40 @@
                     <form id="register-form" class="auth-form">
                         <h2>Crear Cuenta</h2>
                         <div class="form-group">
+                            <label for="register-type">Tipo de cliente</label>
+                            <select id="register-type" name="customerType"><option value="natural">Persona natural</option><option value="empresa">Ferreter?a / empresa</option></select>
+                        </div>
+                        <fieldset>
+                            <legend>Entrega y contacto</legend>
+                            <div class="form-group">
+                                <label for="register-phone">Telefono de Colombia (+57)</label>
+                                <input id="register-phone" name="phone" type="tel" autocomplete="tel" placeholder="+57 300 123 4567" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="register-address">Direccion de entrega</label>
+                                <input id="register-address" name="address" autocomplete="address-line1" minlength="5" maxlength="255" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="register-city">Ciudad</label>
+                                <input id="register-city" name="city" autocomplete="address-level2" minlength="2" maxlength="100" required>
+                            </div>
+                        </fieldset>
+                        <fieldset id="register-company" hidden>
+                            <legend>Datos de empresa</legend>
+                            <div class="form-group">
+                                <label for="register-company-name">Raz?n social</label>
+                                <input id="register-company-name" name="companyName" maxlength="150">
+                            </div>
+                            <div class="form-group">
+                                <label for="register-nit">NIT con d?gito de verificaci?n</label>
+                                <input id="register-nit" name="nit" placeholder="N?mero-DV" inputmode="text">
+                            </div>
+                            <div class="form-group">
+                                <label for="register-business-address">Direcci?n comercial</label>
+                                <input id="register-business-address" name="businessAddress" maxlength="255">
+                            </div>
+                        </fieldset>
+                        <div class="form-group">
                             <label for="register-name">Nombre Completo</label>
                             <input type="text" id="register-name" name="name" required>
                         </div>
@@ -55,11 +91,12 @@
                         </div>
                         <div class="form-group">
                             <label for="register-password">Contraseña</label>
-                            <input type="password" id="register-password" name="password" required>
+                            <input type="password" id="register-password" name="password" autocomplete="new-password" minlength="15" maxlength="1024" aria-describedby="register-password-help" required>
+                            <small id="register-password-help">Al menos 15 caracteres, una mayúscula y un número.</small>
                         </div>
                         <div class="form-group">
                             <label for="register-confirm-password">Confirmar Contraseña</label>
-                            <input type="password" id="register-confirm-password" name="confirm-password" required>
+                            <input type="password" id="register-confirm-password" name="confirm-password" autocomplete="new-password" minlength="15" maxlength="1024" required>
                         </div>
                         <button type="submit" class="btn btn-primary btn-block">Registrarse</button>
                         <div id="register-error" class="error-message"></div>

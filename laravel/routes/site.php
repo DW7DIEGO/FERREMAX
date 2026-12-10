@@ -16,5 +16,6 @@ Route::get('/{folder}/{file}', function (string $folder, string $file) {
     ];
     $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
     abort_unless(isset($types[$extension]), 404);
+
     return response()->file($filePath, ['Content-Type' => $types[$extension]]);
 })->whereIn('folder', ['html', 'js', 'css', 'img', 'fonts'])->where('file', '[^/]+');

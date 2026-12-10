@@ -111,3 +111,4 @@ dialog::backdrop { background: #0c211fb3; }
 #pos-message:not(:empty) { padding-top: 12px; font-weight: 550; }
 
 .admin-logo .brand-logo, .login-photo .brand-logo { background: white; padding: 5px 9px; }
+.data-table button[data-action="status"] { width: auto; min-width: 7rem; padding-inline: .5rem; }

@@ -11,7 +11,7 @@ final class PreferencesController
     public function show(Request $request)
     {
         $uid = SessionController::user($request)->Id_Usuario;
-        if (!DB::table('Preferencia_Usuario')->where('Id_Usuario', $uid)->exists()) {
+        if (! DB::table('Preferencia_Usuario')->where('Id_Usuario', $uid)->exists()) {
             return response()->json(['preferences' => null]);
         }
         $cart = CatalogController::products()->join('Detalle_Carrito as dc', 'dc.Id_Producto', '=', 'p.Id_Producto')
@@ -19,6 +19,7 @@ final class PreferencesController
             ->where('cl.Id_Usuario', $uid)->where('ca.Estado', 'activo')->where('p.Estado_Publicacion', 'activo')
             ->addSelect('dc.Cantidad')->get()->map(fn ($p) => CatalogController::serialize($p) + ['quantity' => (int) $p->Cantidad]);
         $wishlist = DB::table('Favorito')->where('Id_Usuario', $uid)->orderBy('Id_Producto')->pluck('Id_Producto');
+
         return response()->json(['preferences' => compact('cart', 'wishlist')]);
     }
 
@@ -55,6 +56,7 @@ final class PreferencesController
             }
             DB::table('Preferencia_Usuario')->insertOrIgnore(['Id_Usuario' => $uid]);
         }, 3);
+
         return response()->json(['saved' => true]);
     }
 }

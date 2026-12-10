@@ -12,6 +12,7 @@ final class CheckoutController
     {
         $store = DB::table('Ferreteria')->orderBy('Id_Ferreteria')->lockForUpdate()->first();
         abort_unless($store, 409, 'Ferretería sin configurar');
+
         return $store;
     }
 
@@ -19,18 +20,21 @@ final class CheckoutController
     {
         $defaults = ['standard' => 20000, 'express' => 40000, 'freeFrom' => 200000];
         $saved = DB::table('Configuracion')->whereIn('clave', array_keys($defaults))->pluck('valor', 'clave');
+
         return array_replace($defaults, $saved->map(fn ($value) => (int) $value)->all());
     }
 
     public static function client(int $uid): int
     {
         DB::table('Cliente')->insertOrIgnore(['Id_Usuario' => $uid]);
+
         return DB::table('Cliente')->where('Id_Usuario', $uid)->value('Id_Cliente');
     }
 
     public static function cart(int $client): int
     {
         DB::table('Carrito')->insertOrIgnore(['Id_Cliente' => $client, 'Estado' => 'activo']);
+
         return DB::table('Carrito')->where('Id_Cliente', $client)->where('Estado', 'activo')->value('Id_Carrito');
     }
 
@@ -51,6 +55,7 @@ final class CheckoutController
                 'Fecha_Pago' => DB::raw('CURRENT_TIMESTAMP'),
             ]);
         }
+
         return $sale;
     }
 
@@ -82,11 +87,15 @@ final class CheckoutController
         } else {
             $data['address'] = is_string($data['address'] ?? null) ? trim($data['address']) : null;
             $data['city'] = is_string($data['city'] ?? null) ? trim($data['city']) : null;
-            $rules += ['address' => 'required|string|between:5,255', 'city' => 'required|string|between:2,100',
+            $rules += ['requestId' => 'sometimes|uuid', 'address' => 'required|string|between:5,255', 'city' => 'required|string|between:2,100',
                 'phone' => 'required|regex:/^[+0-9 ()-]{7,25}$/D', 'shipping' => 'sometimes|in:standard,express,free'];
         }
         $v = Validator::make($data, $rules);
         abort_if($v->fails(), 400, $v->errors()->first());
+        if (! $pos) {
+            $cities = config('ferremax.delivery_cities', []);
+            abort_if($cities && ! in_array(mb_strtolower($data['city']), array_map('mb_strtolower', $cities), true), 400, 'Ciudad fuera de la cobertura configurada');
+        }
         $quantities = [];
         foreach ($data['items'] as $item) {
             $id = $item['product_id'];
@@ -104,6 +113,16 @@ final class CheckoutController
         }
         [$order, $code] = DB::transaction(function () use ($uid, $pos, $data, $quantities, $fingerprint) {
             self::lockStore();
+            if (! $pos && isset($data['requestId'])) {
+                $signature = hash('sha256', json_encode([$quantities, $data['address'], $data['city'], $data['phone'], $data['shipping'] ?? 'standard']));
+                $existing = DB::table('Checkout_Web as x')->join('Pedido as p', 'p.Id_Pedido', '=', 'x.Id_Pedido')
+                    ->where('x.Clave', $data['requestId'])->first();
+                if ($existing) {
+                    abort_unless((int) $existing->Id_Usuario === (int) $uid && hash_equals($existing->Huella, $signature), 409, 'La solicitud ya existe con otros datos');
+
+                    return [['id' => $existing->Id_Pedido, 'total' => $existing->Total, 'status' => $existing->Estado], 200];
+                }
+            }
             if ($pos) {
                 $existing = DB::table('Cobro_POS as x')->join('Pedido as p', 'p.Id_Pedido', '=', 'x.Id_Pedido')
                     ->where('x.Clave', $data['requestId'])->where('x.Id_Usuario', $uid)
@@ -112,6 +131,7 @@ final class CheckoutController
                     abort_unless(hash_equals($existing->Huella, $fingerprint), 409, 'El ticket ya fue registrado con otro contenido');
                     unset($existing->Huella);
                     $existing->total = (float) $existing->total;
+
                     return [$existing, 200];
                 }
                 $active = DB::table('Usuario as u')->join('Rol as r', 'r.Id_Rol', '=', 'u.Id_Rol')
@@ -144,7 +164,7 @@ final class CheckoutController
                 $rates = self::rates();
                 $method = $data['shipping'] ?? 'standard';
                 $free = $subtotal >= $rates['freeFrom'] * 100;
-                abort_if($method === 'free' && !$free, 400, 'El pedido no alcanza el mínimo para envío gratis');
+                abort_if($method === 'free' && ! $free, 400, 'El pedido no alcanza el mínimo para envío gratis');
                 $shipping = $free ? 0 : $rates[$method];
                 $total = $subtotal / 100 + $shipping;
                 $cart = self::cart($client);
@@ -157,6 +177,13 @@ final class CheckoutController
                 ];
             }
             $oid = DB::table('Pedido')->insertGetId($values + ['Total' => $total]);
+            if (! $pos && isset($data['requestId'])) {
+                DB::table('Checkout_Web')->insert([
+                    'Clave' => $data['requestId'], 'Id_Usuario' => $uid, 'Id_Pedido' => $oid,
+                    'Huella' => $signature, 'Expira_En' => now('UTC')->addMinutes(20)->format('Y-m-d H:i:s'),
+                    'Liberado' => false,
+                ]);
+            }
             DB::table('Envio')->insert(['Id_Pedido' => $oid, 'Metodo' => $method, 'Tarifa' => $shipping, 'Estado' => $status]);
             foreach ($quantities as $id => $qty) {
                 $product = $products[$id];
@@ -185,8 +212,10 @@ final class CheckoutController
                 'Id_Pedido' => $oid, 'Id_Usuario' => $uid, 'Estado_Nuevo' => $status,
                 'Motivo' => $pos ? 'Venta en mostrador' : 'Pedido creado en la web',
             ]);
+
             return [['id' => $oid, 'total' => $total, 'status' => $status], 201];
         }, 3);
+
         return response()->json(['order' => $order], $code);
     }
 
@@ -204,11 +233,13 @@ final class CheckoutController
             foreach ($fields as $key => $item) {
                 $pairs[] = $this->canonicalJson((string) $key).': '.$this->canonicalJson($item);
             }
+
             return '{'.implode(', ', $pairs).'}';
         }
         if (is_array($value)) {
             return '['.implode(', ', array_map($this->canonicalJson(...), $value)).']';
         }
+
         return json_encode($value, JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR);
     }
 }

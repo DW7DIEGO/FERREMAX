@@ -45,6 +45,7 @@ final class StoreAdminController
         foreach ($columns as $key => $column) {
             $store[$key] = $record->$column ?? '';
         }
+
         return response()->json(['store' => $store]);
     }
 
@@ -61,6 +62,7 @@ final class StoreAdminController
             DB::table('Configuracion')->upsert($rows, ['clave'], ['valor']);
             self::audit($admin->Id_Usuario, 'Actualizar tarifas de envío', 'Configuracion');
         }, 3);
+
         return response()->json(['settings' => CheckoutController::rates()]);
     }
 
@@ -84,6 +86,7 @@ final class StoreAdminController
             }
             self::audit($admin->Id_Usuario, 'Renombrar categoría: '.$old.' -> '.$new, 'Categoria', $to);
         }, 3);
+
         return response()->json(['saved' => true]);
     }
 
@@ -93,6 +96,7 @@ final class StoreAdminController
         $rows = DB::table('Bitacora as b')->join('Usuario as u', 'u.Id_Usuario', '=', 'b.Id_Usuario')
             ->orderByDesc('b.Id_Bitacora')->limit(100)
             ->get(['b.Id_Bitacora as id', 'b.Accion as accion', 'b.Fecha_Hora as fecha', 'u.Correo as email']);
+
         return response()->json(['activity' => $rows]);
     }
 
@@ -106,6 +110,7 @@ final class StoreAdminController
             $user->active = $user->Estado === 'activo';
             unset($user->Estado);
         }
+
         return response()->json(['customers' => $users]);
     }
 }

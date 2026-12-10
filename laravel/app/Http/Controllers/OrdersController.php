@@ -19,6 +19,7 @@ final class OrdersController
     public function index(Request $request)
     {
         $user = SessionController::user($request);
+
         return response()->json(['orders' => $this->orders()->where('u.Id_Usuario', $user->Id_Usuario)->orderByDesc('p.Id_Pedido')->get()]);
     }
 
@@ -29,6 +30,7 @@ final class OrdersController
         abort_unless($order, 404, 'Pedido no encontrado');
         $items = DB::table('Detalle_Pedido as d')->join('Producto as p', 'd.Id_Producto', '=', 'p.Id_Producto')->where('d.Id_Pedido', $id)
             ->select('d.Cantidad as quantity', 'd.Precio_Unitario as price')->selectRaw('COALESCE(d.Nombre_Producto,p.Nombre) as name')->get();
+
         return response()->json(['order' => $order, 'items' => $items]);
     }
 
@@ -45,13 +47,14 @@ final class OrdersController
         $end = CarbonImmutable::parse($dates['to'], $timeZone)->addDay()->utc();
         $rows = $this->orders()->addSelect('u.Nombre as customer')
             ->selectRaw("CASE WHEN EXISTS (SELECT 1 FROM Cobro_POS x WHERE x.Id_Pedido = p.Id_Pedido) THEN 'Mostrador' ELSE 'Web' END as channel")
-            ->whereIn('p.Estado', ['pagado', 'enviado', 'entregado'])
+            ->whereIn('p.Estado', ['pagado', 'preparacion', 'enviado', 'entregado'])
             ->where('p.Fecha', '>=', $start->toDateTimeString())->where('p.Fecha', '<', $end->toDateTimeString())
             ->orderBy('p.Fecha')->orderBy('p.Id_Pedido')->get();
         foreach ($rows as $row) {
             $row->date = CarbonImmutable::parse($row->date, 'UTC')->setTimezone($timeZone)->toIso8601String();
             $row->total = (float) $row->total;
         }
+
         return response()->json(['sales' => $rows, 'total' => round($rows->sum('total'), 2)]);
     }
 }

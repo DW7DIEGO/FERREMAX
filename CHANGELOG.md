@@ -1,4 +1,10 @@
-﻿# Historial de versiones
+# Historial de versiones
+
+## Actualizaci?n local ? 2026-12-09
+
+Perfiles, pagos Wompi Sandbox y simulaci?n, reservas, notificaciones, cambios visuales y pruebas Laravel. Se conserva el manifiesto 1.2.0.
+
+Validaci?n: `npm.cmd run verify` aprobado; sintaxis de 39 archivos, Pint, 4 pruebas frontend, 6 Python y 6 Laravel (107 aserciones PHP). Configuraci?n, alcance y pendientes en [la gu?a de actualizaci?n](docs/ACTUALIZACION_2026-12-09.md).
 
 ## 1.2.0 — 2026-12-08
 
